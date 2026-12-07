@@ -1,0 +1,2478 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>தமிழ்த்துறை மின்-சான்றிதழ் இணையதளம் | கொங்குநாடு கலை அறிவியல் கல்லூரி</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Noto Sans Tamil & Noto Serif Tamil -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600;700;800&family=Noto+Serif+Tamil:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Export Libraries (CDNJS) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Noto Sans Tamil', sans-serif;
+      background-color: #0b1120;
+      color: #f8fafc;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    .font-serif-tamil {
+      font-family: 'Noto Serif Tamil', 'Noto Sans Tamil', serif;
+    }
+
+    /* Checkerboard preview for transparent PNG signatures & logos */
+    .checkerboard {
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(45deg, #cbd5e1 25%, transparent 25%),
+        linear-gradient(-45deg, #cbd5e1 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #cbd5e1 75%),
+        linear-gradient(-45deg, transparent 75%, #cbd5e1 75%);
+      background-size: 12px 12px;
+      background-position: 0 0, 0 6px, 6px -6px, -6px 0;
+    }
+
+    /* Fixed A4 Landscape Artboard (1123x794) — Only outer wrapper scales */
+    #cert-viewport {
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    #cert-scale-wrap {
+      width: 1123px;
+      height: 794px;
+      transform-origin: top left;
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+
+    #cert-canvas {
+      width: 1123px;
+      height: 794px;
+      position: relative;
+      overflow: hidden;
+      box-sizing: border-box;
+      background: #ffffff;
+      flex-shrink: 0;
+      font-family: 'Noto Sans Tamil', sans-serif;
+      color: #111827;
+      user-select: none;
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.65);
+    }
+
+    .cert-border-outer {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      bottom: 14px;
+      border: 4px solid #b88928;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    .cert-border-inner {
+      position: absolute;
+      top: 22px;
+      left: 22px;
+      right: 22px;
+      bottom: 22px;
+      border: 1.5px solid #f5b932;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    input[type="range"] {
+      accent-color: #f5b932;
+      cursor: pointer;
+    }
+
+    input[type="color"] {
+      -webkit-appearance: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      background: transparent;
+    }
+    input[type="color"]::-webkit-color-swatch-wrapper {
+      padding: 0;
+    }
+    input[type="color"]::-webkit-color-swatch {
+      border: 1.5px solid #475569;
+      border-radius: 6px;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b1120;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #f5b932;
+    }
+
+    /* Clean Edge-to-Edge A4 Landscape Print Styles */
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 0;
+      }
+      html, body {
+        width: 297mm;
+        height: 210mm;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        overflow: hidden !important;
+      }
+      body * {
+        visibility: hidden !important;
+      }
+      #print-stage, #print-stage * {
+        visibility: visible !important;
+      }
+      #print-stage {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        width: 297mm !important;
+        height: 210mm !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        background: #ffffff !important;
+        z-index: 99999 !important;
+      }
+      #print-stage #certificate-print-clone {
+        width: 1123px !important;
+        height: 794px !important;
+        transform: none !important;
+        box-shadow: none !important;
+        margin: 0 !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#0b1120] text-slate-100 antialiased">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-box" class="fixed bottom-4 right-4 left-4 sm:left-auto sm:w-80 z-[105] pointer-events-none flex flex-col gap-2"></div>
+
+  <!-- Export Progress Modal -->
+  <div id="export-modal" class="fixed inset-0 z-[95] bg-slate-950/85 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-[#111827] border border-[#f5b932]/50 rounded-2xl p-6 max-w-xs w-full text-center shadow-2xl">
+      <div class="w-11 h-11 rounded-full border-4 border-[#f5b932]/20 border-t-[#f5b932] animate-spin mx-auto mb-3"></div>
+      <p id="export-modal-label" class="text-sm font-bold text-[#f5b932]">Preparing Certificate...</p>
+      <p class="text-xs text-slate-400 mt-1">1:1 Pixel-Accurate Rendering</p>
+    </div>
+  </div>
+
+  <!-- Print Stage -->
+  <div id="print-stage" class="hidden"></div>
+
+  <!-- ======================================================================= -->
+  <!-- VIEW 1: DUAL LOGIN SCREEN                                               -->
+  <!-- ======================================================================= -->
+  <section id="view-login" class="min-h-screen flex flex-col items-center justify-center p-4 relative overflow-hidden">
+    <div class="absolute -top-28 -left-28 w-80 h-80 bg-[#f5b932]/10 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute -bottom-28 -right-28 w-80 h-80 bg-blue-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="w-full max-w-md relative z-10">
+      <div class="text-center mb-6">
+        <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-gradient-to-br from-[#f5b932] to-[#b88928] p-0.5 shadow-lg shadow-[#f5b932]/20">
+          <div class="w-full h-full rounded-[14px] bg-[#0b1120] flex items-center justify-center">
+            <svg class="w-9 h-9 text-[#f5b932]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+            </svg>
+          </div>
+        </div>
+        <h1 class="text-lg sm:text-xl font-extrabold text-white leading-snug">
+          கொங்குநாடு கலை அறிவியல் கல்லூரி
+        </h1>
+        <p class="text-xs font-bold text-[#f5b932] tracking-wide mt-1">
+          தமிழ்த்துறை • E-Certificate Portal
+        </p>
+      </div>
+
+      <div class="bg-[#111827]/95 backdrop-blur-md border border-slate-800 rounded-3xl p-5 sm:p-6 shadow-2xl">
+        <!-- Login Tab Switcher -->
+        <div class="grid grid-cols-2 gap-1.5 p-1 bg-[#0b1120] rounded-2xl border border-slate-800 mb-6">
+          <button type="button" data-action="switch-login-tab" data-tab="participant" id="login-tab-participant"
+            class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition bg-[#f5b932] text-[#0b1120] shadow">
+            Participant Login
+          </button>
+          <button type="button" data-action="switch-login-tab" data-tab="admin" id="login-tab-admin"
+            class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition text-slate-400 hover:text-white">
+            Admin Login
+          </button>
+        </div>
+
+        <!-- Participant Login Form -->
+        <form id="panel-participant-login" class="space-y-4">
+          <div class="p-3.5 rounded-2xl bg-[#f5b932]/10 border border-[#f5b932]/30 flex items-center justify-between gap-2">
+            <div>
+              <p class="text-[11px] uppercase tracking-wider text-[#f5b932]/80 font-bold">Participant Access Code</p>
+              <p id="badge-access-code" class="text-base font-mono font-extrabold text-[#f5b932] tracking-widest mt-0.5">TAMIL2026</p>
+            </div>
+            <button type="button" data-action="fill-access-code"
+              class="px-3.5 py-2 rounded-xl bg-[#f5b932] hover:brightness-110 text-[#0b1120] text-xs font-extrabold transition active:scale-95 shrink-0">
+              Tap to Fill
+            </button>
+          </div>
+
+          <div>
+            <label for="input-access-code" class="block text-xs font-bold text-slate-300 mb-1.5">Access Code</label>
+            <input id="input-access-code" type="text" autocomplete="off" placeholder="Enter event access code..."
+              class="w-full px-4 py-3 rounded-xl bg-[#0b1120] border border-slate-700 focus:border-[#f5b932] focus:outline-none text-white font-mono text-sm tracking-wider" />
+          </div>
+
+          <button type="submit"
+            class="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#f5b932] to-[#eab308] hover:brightness-110 text-[#0b1120] font-extrabold text-sm shadow-lg shadow-[#f5b932]/20 transition active:scale-[0.99]">
+            Enter Portal →
+          </button>
+        </form>
+
+        <!-- Admin Login Form (NO credential hints displayed anywhere) -->
+        <form id="panel-admin-login" class="space-y-4 hidden">
+          <div>
+            <label for="input-admin-user" class="block text-xs font-bold text-slate-300 mb-1.5">Admin Username</label>
+            <input id="input-admin-user" type="text" autocomplete="off"
+              class="w-full px-4 py-3 rounded-xl bg-[#0b1120] border border-slate-700 focus:border-[#f5b932] focus:outline-none text-white text-sm" />
+          </div>
+
+          <div>
+            <label for="input-admin-pass" class="block text-xs font-bold text-slate-300 mb-1.5">Admin Password</label>
+            <div class="relative">
+              <input id="input-admin-pass" type="password" autocomplete="off"
+                class="w-full px-4 py-3 pr-12 rounded-xl bg-[#0b1120] border border-slate-700 focus:border-[#f5b932] focus:outline-none text-white text-sm" />
+              <button type="button" data-action="toggle-pass-eye" aria-label="Toggle Password Visibility"
+                class="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-[#f5b932]">
+                <svg id="eye-open" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+                <svg id="eye-closed" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit"
+            class="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#f5b932] to-[#eab308] hover:brightness-110 text-[#0b1120] font-extrabold text-sm shadow-lg shadow-[#f5b932]/20 transition active:scale-[0.99]">
+            Login as Admin →
+          </button>
+        </form>
+      </div>
+
+      <p class="text-center text-[11px] text-slate-500 mt-5">
+        © Kongunadu Arts and Science College (Autonomous) • Coimbatore - 641 029
+      </p>
+    </div>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- VIEW 2: PARTICIPANT DASHBOARD                                           -->
+  <!-- ======================================================================= -->
+  <section id="view-participant" class="hidden min-h-screen flex flex-col">
+    <header class="sticky top-0 z-40 bg-[#0b1120]/95 backdrop-blur-md border-b border-slate-800 px-4 py-3">
+      <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <h2 class="text-sm sm:text-base font-extrabold text-[#f5b932] truncate">தமிழ்த்துறை மின்-சான்றிதழ்</h2>
+          <p class="text-[11px] text-slate-400 truncate">Participant Certificate Download</p>
+        </div>
+        <button type="button" data-action="logout"
+          class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-red-500/20 border border-slate-700 hover:border-red-500/40 text-xs font-bold text-slate-200 hover:text-red-300 transition shrink-0">
+          Logout
+        </button>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-6xl w-full mx-auto p-3 sm:p-5 space-y-4">
+      <!-- Event Summary Banner -->
+      <div class="bg-[#111827] border border-slate-800 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-lg">
+        <div>
+          <p class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400">Official Event Info</p>
+          <p id="part-card-topic" class="text-xs sm:text-sm font-bold text-[#f5b932] mt-0.5"></p>
+        </div>
+        <div class="px-3 py-1.5 rounded-xl bg-[#0b1120] border border-slate-800 text-xs font-mono font-bold text-slate-200 self-start sm:self-center shrink-0">
+          Date: <span id="part-card-date" class="text-[#f5b932]"></span>
+        </div>
+      </div>
+
+      <!-- Participant Input & Export Card -->
+      <div class="bg-[#111827] border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xl">
+        <div>
+          <label class="block text-xs font-bold text-[#f5b932] mb-2">1. முன்னொட்டு தேர்வு செய்க (Select Prefix)</label>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-action="select-prefix" data-prefix="செல்வன்"
+              class="prefix-btn px-3.5 py-2 rounded-xl text-xs font-extrabold border transition bg-[#f5b932] text-[#0b1120] border-[#f5b932]">செல்வன்</button>
+            <button type="button" data-action="select-prefix" data-prefix="செல்வி"
+              class="prefix-btn px-3.5 py-2 rounded-xl text-xs font-bold border transition bg-[#0b1120] text-slate-300 border-slate-700 hover:border-[#f5b932]">செல்வி</button>
+            <button type="button" data-action="select-prefix" data-prefix="திரு"
+              class="prefix-btn px-3.5 py-2 rounded-xl text-xs font-bold border transition bg-[#0b1120] text-slate-300 border-slate-700 hover:border-[#f5b932]">திரு</button>
+            <button type="button" data-action="select-prefix" data-prefix="திருமதி"
+              class="prefix-btn px-3.5 py-2 rounded-xl text-xs font-bold border transition bg-[#0b1120] text-slate-300 border-slate-700 hover:border-[#f5b932]">திருமதி</button>
+            <button type="button" data-action="select-prefix" data-prefix="முனைவர்"
+              class="prefix-btn px-3.5 py-2 rounded-xl text-xs font-bold border transition bg-[#0b1120] text-slate-300 border-slate-700 hover:border-[#f5b932]">முனைவர்</button>
+            <button type="button" data-action="select-prefix" data-prefix=""
+              class="prefix-btn px-3.5 py-2 rounded-xl text-xs font-bold border transition bg-[#0b1120] text-slate-300 border-slate-700 hover:border-[#f5b932]">இல்லை</button>
+          </div>
+        </div>
+
+        <div>
+          <label for="input-part-name" class="block text-xs font-bold text-[#f5b932] mb-1.5">
+            2. உங்கள் பெயரை உள்ளிடவும் (Type Your Name in தமிழ் or English)
+          </label>
+          <input id="input-part-name" type="text" placeholder="உ.ம்: பிரவீன் குமார் / Praveen Kumar"
+            class="w-full px-4 py-3 rounded-xl bg-[#0b1120] border border-slate-700 focus:border-[#f5b932] focus:outline-none text-white text-sm sm:text-base" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+          <button type="button" data-action="export-png"
+            class="py-3 px-4 rounded-xl bg-gradient-to-r from-[#f5b932] to-[#eab308] hover:brightness-110 text-[#0b1120] font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-[#f5b932]/20 active:scale-[0.98] transition">
+            <span>⬇</span> HD PNG
+          </button>
+          <button type="button" data-action="export-pdf"
+            class="py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-[#f5b932]/40 text-[#f5b932] font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition">
+            <span>📄</span> A4 PDF
+          </button>
+          <button type="button" data-action="print-cert"
+            class="py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition">
+            <span>🖨️</span> Print A4 Landscape
+          </button>
+        </div>
+      </div>
+
+      <!-- Live Certificate Preview -->
+      <div class="bg-[#111827] border border-slate-800 rounded-2xl p-3 sm:p-4 shadow-xl">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <span class="text-xs font-bold text-slate-300">Live Certificate Preview (1:1 WYSIWYG A4)</span>
+          <div class="flex items-center gap-1.5 bg-[#0b1120] p-1 rounded-xl border border-slate-800">
+            <button type="button" data-action="zoom-out" class="w-8 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm">−</button>
+            <button type="button" data-action="zoom-fit" class="px-2.5 h-7 rounded-lg bg-[#f5b932]/20 text-[#f5b932] font-bold text-xs">Fit</button>
+            <button type="button" data-action="zoom-in" class="w-8 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm">+</button>
+          </div>
+        </div>
+        <div id="mount-participant" class="w-full overflow-auto rounded-xl bg-[#0b1120] border border-slate-800 flex items-start justify-center p-2"></div>
+      </div>
+    </main>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- VIEW 3: ADMIN STUDIO (SAME-PAGE LIVE PREVIEW + GITHUB AUTO-LOAD + PUBLISH) -->
+  <!-- ======================================================================= -->
+  <section id="view-admin" class="hidden min-h-screen flex flex-col">
+    <header class="sticky top-0 z-50 bg-[#0b1120]/95 backdrop-blur-md border-b border-slate-800 px-3 sm:px-5 py-2.5">
+      <div class="max-w-[1600px] mx-auto flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h2 class="text-sm sm:text-base font-extrabold text-[#f5b932] truncate">Admin Studio • Live Editor</h2>
+            <span id="github-sync-badge" class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[10px] font-bold">
+              GitHub Auto-Load Ready
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-400 truncate hidden sm:block">1:1 Same-Page Live Preview • Auto-synced with GitHub Repo Assets</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" data-action="publish-html"
+            class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:brightness-110 text-[#0b1120] text-xs font-extrabold shadow-lg shadow-emerald-500/20 transition active:scale-95">
+            🚀 Publish index.html
+          </button>
+          <button type="button" data-action="logout"
+            class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-red-500/20 border border-slate-700 text-xs font-bold text-slate-200 hover:text-red-300 transition">
+            Logout
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="flex-1 max-w-[1600px] w-full mx-auto flex flex-col lg:flex-row-reverse">
+
+      <!-- STICKY LIVE PREVIEW PANE -->
+      <div id="admin-preview-card" class="sticky top-[53px] lg:top-[57px] z-30 lg:w-[56%] xl:w-[58%] lg:h-[calc(100vh-57px)] bg-[#0b1120]/98 backdrop-blur-md border-b lg:border-b-0 lg:border-l border-slate-800 p-2.5 sm:p-4 flex flex-col">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span class="text-xs font-bold text-[#f5b932]">Same-Page Live Preview (1:1 A4)</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <div class="flex items-center gap-1 bg-[#111827] p-0.5 rounded-lg border border-slate-800">
+              <button type="button" data-action="zoom-out" class="w-7 h-6 rounded bg-slate-800 text-white font-bold text-xs">−</button>
+              <button type="button" data-action="zoom-fit" class="px-2 h-6 rounded bg-[#f5b932]/20 text-[#f5b932] font-bold text-[11px]">Fit</button>
+              <button type="button" data-action="zoom-in" class="w-7 h-6 rounded bg-slate-800 text-white font-bold text-xs">+</button>
+            </div>
+            <button type="button" data-action="toggle-pin" id="btn-pin-preview"
+              class="lg:hidden px-2 py-1 rounded-lg bg-[#f5b932]/20 border border-[#f5b932]/40 text-[11px] font-bold text-[#f5b932]">
+              Pin Top ✓
+            </button>
+            <button type="button" data-action="toggle-minimize" id="btn-min-preview"
+              class="lg:hidden px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-[11px] font-bold text-slate-200">
+              Minimize ▲
+            </button>
+          </div>
+        </div>
+
+        <div id="admin-preview-collapsible" class="flex-1 flex flex-col min-h-0">
+          <div id="mount-admin" class="w-full overflow-auto rounded-xl bg-[#070d19] border border-slate-800 flex items-start justify-center p-1.5 sm:p-2 max-h-[34vh] lg:max-h-none lg:flex-1"></div>
+
+          <div class="grid grid-cols-3 gap-2 mt-2.5">
+            <button type="button" data-action="export-png"
+              class="py-2 px-2 rounded-xl bg-[#f5b932] hover:brightness-110 text-[#0b1120] font-extrabold text-[11px] sm:text-xs transition">
+              ⬇ HD PNG
+            </button>
+            <button type="button" data-action="export-pdf"
+              class="py-2 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-[#f5b932]/40 text-[#f5b932] font-bold text-[11px] sm:text-xs transition">
+              📄 A4 PDF
+            </button>
+            <button type="button" data-action="print-cert"
+              class="py-2 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-[11px] sm:text-xs transition">
+              🖨️ Print A4
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCROLLABLE EDITOR CONTROLS PANE -->
+      <div class="flex-1 lg:w-[44%] xl:w-[42%] p-3 sm:p-4 space-y-4">
+        <div class="flex gap-1.5 overflow-x-auto pb-1">
+          <button type="button" data-action="switch-admin-tab" data-tab="text"
+            class="admin-tab-pill shrink-0 px-3 py-2 rounded-xl text-xs font-extrabold bg-[#f5b932] text-[#0b1120] transition">
+            1. Text &amp; Fonts
+          </button>
+          <button type="button" data-action="switch-admin-tab" data-tab="bg"
+            class="admin-tab-pill shrink-0 px-3 py-2 rounded-xl text-xs font-bold bg-[#111827] text-slate-300 border border-slate-800 hover:border-[#f5b932]/40 transition">
+            2. Bg &amp; Frame
+          </button>
+          <button type="button" data-action="switch-admin-tab" data-tab="logos"
+            class="admin-tab-pill shrink-0 px-3 py-2 rounded-xl text-xs font-bold bg-[#111827] text-slate-300 border border-slate-800 hover:border-[#f5b932]/40 transition">
+            3. Logos (3+2)
+          </button>
+          <button type="button" data-action="switch-admin-tab" data-tab="sigs"
+            class="admin-tab-pill shrink-0 px-3 py-2 rounded-xl text-xs font-bold bg-[#111827] text-slate-300 border border-slate-800 hover:border-[#f5b932]/40 transition">
+            4. Signatures
+          </button>
+          <button type="button" data-action="switch-admin-tab" data-tab="security"
+            class="admin-tab-pill shrink-0 px-3 py-2 rounded-xl text-xs font-bold bg-[#111827] text-emerald-300 border border-emerald-500/40 hover:border-emerald-400 transition">
+            5. Publish &amp; Security
+          </button>
+        </div>
+
+        <!-- TAB 1: TEXT, FONTS & COLORS -->
+        <div id="admin-panel-text" class="admin-panel space-y-4">
+          <div class="bg-[#111827] border border-slate-800 rounded-2xl p-3.5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#f5b932]">Certificate Text Fields</h3>
+              <button type="button" data-action="reset-all-colors"
+                class="px-2.5 py-1 rounded-lg bg-[#f5b932]/15 hover:bg-[#f5b932]/25 border border-[#f5b932]/40 text-[11px] font-bold text-[#f5b932]">
+                🎨 Reset All Colors
+              </button>
+            </div>
+
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">1. College Name</label>
+              <input data-field="collegeName" type="text" class="cfg-text-input w-full px-3 py-2 rounded-xl bg-[#0b1120] border border-slate-700 text-xs text-white" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">2. Autonomy Subtitle</label>
+                <input data-field="autonomyText" type="text" class="cfg-text-input w-full px-3 py-2 rounded-xl bg-[#0b1120] border border-slate-700 text-xs text-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">4. கோயம்புத்தூர் (Address)</label>
+                <input data-field="addressText" type="text" class="cfg-text-input w-full px-3 py-2 rounded-xl bg-[#0b1120] border border-slate-700 text-xs text-white" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">3a. Accreditation Line 1</label>
+              <input data-field="accred1" type="text" class="cfg-text-input w-full px-3 py-2 rounded-xl bg-[#0b1120] border border-slate-700 text-xs text-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">3b. Accreditation Line 2</label>
+              <input data-field="accred2" type="text" class="cfg-text-input w-full px-3 py-2 rounded-xl bg-[#0b1120] border border-slate-700 text-xs text-white" />
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">5a. Department</label>
+                <input data-field="dept1" type="text" class="cfg-text-input w-full px-3 py-2 rounded-xl bg-[#0b1120] border border-slate-700 text-xs text-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">5b. Sub-Dept</label>
+                <input data-field="dept2" type="text" class="cfg-text-input w-full px-3 py-2 rounded-xl bg-[#0b1120] border border-slate-700 text-xs text-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">5c. Presenting</label>
+                <input data-field="presentsText" type="text" class="cfg-text-input w-full px-3 py-2 rounded-xl bg-[#0b1120] border border-slate-700 text-xs text-white" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">6. Certificate Title</label>
+                <input data-field="certTitle" type="text" class="cfg-text-input w-full px-3 py-2 rounded-xl bg-[#0b1120] border border-slate-700 text-xs text-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Sample Preview Name</label>
+                <input data-field="sampleName" type="text" class="cfg-text-input w-full px-3 py-2 rounded-xl bg-[#0b1120] border border-slate-700 text-xs text-white" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Event Date</label>
+                <input data-field="eventDate" type="text" class="cfg-text-input w-full px-3 py-2 rounded-xl bg-[#0b1120] border border-slate-700 text-xs text-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Event Topic</label>
+                <input data-field="eventTopic" type="text" class="cfg-text-input w-full px-3 py-2 rounded-xl bg-[#0b1120] border border-slate-700 text-xs text-white" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">7. Body Suffix Text</label>
+              <textarea data-field="bodySuffix" rows="2" class="cfg-text-input w-full px-3 py-2 rounded-xl bg-[#0b1120] border border-slate-700 text-xs text-white"></textarea>
+            </div>
+          </div>
+
+          <!-- Highlight & Footer Font Colors -->
+          <div class="bg-[#111827] border border-slate-800 rounded-2xl p-3.5 space-y-3">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#f5b932]">Body Highlights &amp; Signatory Colors</h3>
+            <div id="extra-colors-container" class="space-y-2.5"></div>
+          </div>
+
+          <!-- 8 Individual Elements: Font Size + Font Color + 4-Way X/Y Position -->
+          <div class="bg-[#111827] border border-slate-800 rounded-2xl p-3.5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#f5b932]">Size, Color &amp; 4-Way Position</h3>
+              <button type="button" data-action="reset-all-text-layout"
+                class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-300">
+                Reset All Layout
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 p-2.5 rounded-xl bg-[#0b1120] border border-slate-800">
+              <div>
+                <div class="flex justify-between text-[11px] mb-0.5">
+                  <span class="text-slate-400">Body Line Height</span>
+                  <span id="lbl-bodyLineHeight" class="font-mono text-[#f5b932] font-bold">1.85</span>
+                </div>
+                <input data-range="bodyLineHeight" type="range" min="1.2" max="2.6" step="0.05" class="w-full" />
+              </div>
+              <div>
+                <div class="flex justify-between text-[11px] mb-0.5">
+                  <span class="text-slate-400">Sig Image-Text Gap</span>
+                  <span id="lbl-sigGap" class="font-mono text-[#f5b932] font-bold">4px</span>
+                </div>
+                <input data-range="sigGap" type="range" min="-15" max="30" step="1" class="w-full" />
+              </div>
+            </div>
+
+            <div id="text-elements-container" class="space-y-3"></div>
+          </div>
+        </div>
+
+        <!-- TAB 2: BG & FRAME -->
+        <div id="admin-panel-bg" class="admin-panel hidden space-y-4">
+          <div class="bg-[#111827] border border-slate-800 rounded-2xl p-3.5 space-y-3.5">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#f5b932]">Full A4 Background &amp; Outline Frame</h3>
+
+            <div class="p-3 rounded-xl bg-[#0b1120] border border-slate-800 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <p class="text-xs font-bold text-white">Background / Outline Photo</p>
+                  <p id="status-bgImage" class="text-[11px] text-slate-400">No custom background</p>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <label class="px-3 py-1.5 rounded-lg bg-[#f5b932] hover:brightness-110 text-[#0b1120] text-xs font-extrabold cursor-pointer">
+                    Upload
+                    <input type="file" accept="image/*" class="hidden asset-file-input" data-asset="bgImage" />
+                  </label>
+                  <button type="button" data-action="clear-asset" data-asset="bgImage"
+                    class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-red-500/20 text-slate-300 hover:text-red-300 text-xs font-bold">
+                    Clear
+                  </button>
+                </div>
+              </div>
+              <div>
+                <label class="block text-[10.5px] text-sky-300 font-bold mb-1">Or Pick from GitHub Repo:</label>
+                <select data-gh-picker="bgImage" class="gh-repo-select w-full px-2.5 py-1.5 rounded-lg bg-[#111827] border border-slate-700 text-xs text-slate-200">
+                  <option value="">-- Select GitHub Repo File --</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between p-3 rounded-xl bg-[#0b1120] border border-slate-800">
+              <div>
+                <p class="text-xs font-bold text-white">Show Decorative Gold Border</p>
+                <p class="text-[11px] text-slate-400">Off by default when using custom background photo</p>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer">
+                <input id="chk-gold-border" type="checkbox" class="sr-only peer" />
+                <div class="w-10 h-5 bg-slate-700 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#f5b932]"></div>
+              </label>
+            </div>
+
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Fit Mode</label>
+              <select id="sel-bg-fit" class="w-full px-3 py-2 rounded-xl bg-[#0b1120] border border-slate-700 text-xs text-white">
+                <option value="fill">100% 100% (Stretch Full A4)</option>
+                <option value="cover">Cover (Fill &amp; Crop)</option>
+                <option value="contain">Contain (No Crop)</option>
+              </select>
+            </div>
+
+            <div class="space-y-3">
+              <div>
+                <div class="flex justify-between text-[11px] mb-0.5"><span class="text-slate-400">Opacity</span><span id="lbl-bgOpacity" class="font-mono text-[#f5b932] font-bold">100%</span></div>
+                <input data-range="bgOpacity" type="range" min="0" max="100" step="1" class="w-full" />
+              </div>
+              <div>
+                <div class="flex justify-between text-[11px] mb-0.5"><span class="text-slate-400">Scale / Zoom</span><span id="lbl-bgScale" class="font-mono text-[#f5b932] font-bold">100%</span></div>
+                <input data-range="bgScale" type="range" min="50" max="150" step="1" class="w-full" />
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <div class="flex justify-between text-[11px] mb-0.5"><span class="text-slate-400">Side (X)</span><span id="lbl-bgX" class="font-mono text-[#f5b932] font-bold">0px</span></div>
+                  <input data-range="bgX" type="range" min="-200" max="200" step="1" class="w-full" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-[11px] mb-0.5"><span class="text-slate-400">Up/Down (Y)</span><span id="lbl-bgY" class="font-mono text-[#f5b932] font-bold">0px</span></div>
+                  <input data-range="bgY" type="range" min="-200" max="200" step="1" class="w-full" />
+                </div>
+              </div>
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-1.5">
+                  <button type="button" data-action="nudge-bg" data-dx="-2" data-dy="0" class="w-8 h-7 rounded-lg bg-slate-800 hover:bg-[#f5b932] hover:text-[#0b1120] text-[#f5b932] font-bold text-xs">◀</button>
+                  <button type="button" data-action="nudge-bg" data-dx="0" data-dy="-2" class="w-8 h-7 rounded-lg bg-slate-800 hover:bg-[#f5b932] hover:text-[#0b1120] text-[#f5b932] font-bold text-xs">▲</button>
+                  <button type="button" data-action="nudge-bg" data-dx="0" data-dy="2" class="w-8 h-7 rounded-lg bg-slate-800 hover:bg-[#f5b932] hover:text-[#0b1120] text-[#f5b932] font-bold text-xs">▼</button>
+                  <button type="button" data-action="nudge-bg" data-dx="2" data-dy="0" class="w-8 h-7 rounded-lg bg-slate-800 hover:bg-[#f5b932] hover:text-[#0b1120] text-[#f5b932] font-bold text-xs">▶</button>
+                </div>
+                <button type="button" data-action="reset-bg-pos" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-300">Reset Bg Pos</button>
+              </div>
+              <div>
+                <div class="flex justify-between text-[11px] mb-0.5"><span class="text-slate-400">Soft White Wash Overlay</span><span id="lbl-bgWash" class="font-mono text-[#f5b932] font-bold">0%</span></div>
+                <input data-range="bgWash" type="range" min="0" max="80" step="1" class="w-full" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: LOGOS (3 MAIN + 2 EXTRA) -->
+        <div id="admin-panel-logos" class="admin-panel hidden space-y-3.5">
+          <div id="logos-container" class="space-y-3.5"></div>
+        </div>
+
+        <!-- TAB 4: SIGNATURES -->
+        <div id="admin-panel-sigs" class="admin-panel hidden space-y-4">
+          <div class="bg-[#111827] border border-slate-800 rounded-2xl p-3.5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#f5b932]">5 Signatories (True PNG Alpha)</h3>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">GitHub Auto-Synced</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <div class="flex justify-between text-[11px] mb-0.5"><span class="text-slate-400">Signature Image Height</span><span id="lbl-sigHeight" class="font-mono text-[#f5b932] font-bold">56px</span></div>
+                <input data-range="sigHeight" type="range" min="30" max="110" step="1" class="w-full" />
+              </div>
+              <div>
+                <div class="flex justify-between text-[11px] mb-0.5"><span class="text-slate-400">Signature-to-Text Gap</span><span id="lbl-sigGap2" class="font-mono text-[#f5b932] font-bold">4px</span></div>
+                <input data-range="sigGap" type="range" min="-15" max="30" step="1" class="w-full" />
+              </div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-[#0b1120] border border-slate-800 flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold text-slate-300">Move Signatures Row:</span>
+              <div class="flex items-center gap-1">
+                <button type="button" data-action="nudge-el" data-key="sigsBlock" data-dx="-2" data-dy="0" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-[#f5b932] hover:text-[#0b1120] text-[#f5b932] font-bold text-xs">◀</button>
+                <button type="button" data-action="nudge-el" data-key="sigsBlock" data-dx="0" data-dy="-2" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-[#f5b932] hover:text-[#0b1120] text-[#f5b932] font-bold text-xs">▲</button>
+                <button type="button" data-action="nudge-el" data-key="sigsBlock" data-dx="0" data-dy="2" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-[#f5b932] hover:text-[#0b1120] text-[#f5b932] font-bold text-xs">▼</button>
+                <button type="button" data-action="nudge-el" data-key="sigsBlock" data-dx="2" data-dy="0" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-[#f5b932] hover:text-[#0b1120] text-[#f5b932] font-bold text-xs">▶</button>
+                <button type="button" data-action="reset-el-pos" data-key="sigsBlock" class="px-2 h-7 rounded-lg bg-slate-800 text-[10px] font-bold text-slate-300">Reset</button>
+              </div>
+            </div>
+            <div id="sigs-container" class="space-y-3"></div>
+          </div>
+        </div>
+
+        <!-- TAB 5: PUBLISH & SECURITY -->
+        <div id="admin-panel-security" class="admin-panel hidden space-y-4 pb-6">
+
+          <!-- GitHub Repo Sync & Standalone Publish Card -->
+          <div class="bg-[#111827] border border-emerald-500/40 rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">🚀 Publish for All Phones</h3>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">Cross-Device</span>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              This portal automatically loads your logos, background, and 5 signatures from <code class="text-[#f5b932]">praveenkumar6228-jpg/tamil-certificate-link-2</code> on every phone. If you also edited colors, positions, or uploaded custom files here, click below to download an updated <code class="text-[#f5b932]">index.html</code> with all changes baked in:
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <button type="button" data-action="publish-html"
+                class="w-full py-3 px-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:brightness-110 text-[#0b1120] font-extrabold text-xs shadow-lg shadow-emerald-500/20 transition active:scale-[0.99]">
+                🚀 Publish index.html
+              </button>
+              <button type="button" data-action="refresh-github-files"
+                class="w-full py-3 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-sky-500/40 text-sky-300 font-extrabold text-xs transition active:scale-[0.99]">
+                🔄 Re-Sync GitHub Repo
+              </button>
+            </div>
+          </div>
+
+          <!-- Access & Admin Credentials -->
+          <div class="bg-[#111827] border border-slate-800 rounded-2xl p-4 space-y-3.5">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#f5b932]">🔐 Access &amp; Admin Credentials</h3>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Participant Access Code</label>
+              <input data-field="accessCode" type="text" class="cfg-text-input w-full px-3 py-2.5 rounded-xl bg-[#0b1120] border border-slate-700 text-xs font-mono text-[#f5b932]" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Admin Username</label>
+              <input data-field="adminUser" type="text" class="cfg-text-input w-full px-3 py-2.5 rounded-xl bg-[#0b1120] border border-slate-700 text-xs text-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Admin Password</label>
+              <input data-field="adminPass" type="text" class="cfg-text-input w-full px-3 py-2.5 rounded-xl bg-[#0b1120] border border-slate-700 text-xs text-white" />
+            </div>
+            <button type="button" data-action="reset-all-defaults" id="btn-factory-reset"
+              class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-red-500/20 border border-slate-700 text-xs font-bold text-slate-300 hover:text-red-300 transition">
+              Reset Entire Portal to Defaults
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- SHARED 1123x794 A4 LANDSCAPE CERTIFICATE CANVAS (1:1 WYSIWYG)           -->
+  <!-- ======================================================================= -->
+  <div id="cert-parking" class="hidden">
+    <div id="cert-viewport">
+      <div id="cert-scale-wrap">
+        <div id="cert-canvas">
+          <!-- Layer 1: Background Image DIV (CSS background-image prevents html2canvas distortion) -->
+          <div id="cert-bg-layer" style="position:absolute; top:0; left:0; width:1123px; height:794px; z-index:1; pointer-events:none; background-repeat:no-repeat;"></div>
+
+          <!-- Layer 2: Soft White Wash Overlay -->
+          <div id="cert-bg-wash" style="position:absolute; top:0; left:0; width:1123px; height:794px; background:#ffffff; opacity:0; z-index:2; pointer-events:none;"></div>
+
+          <!-- Layer 3: Optional Decorative Gold Double-Border Frame (Off by default) -->
+          <div id="cert-frame-group" style="position:absolute; top:0; left:0; width:1123px; height:794px; pointer-events:none; z-index:15; display:none;">
+            <div class="cert-border-outer"></div>
+            <div class="cert-border-inner"></div>
+            <svg style="position:absolute; top:18px; left:18px; width:44px; height:44px; z-index:16;" viewBox="0 0 40 40" fill="none">
+              <path d="M2 38V6C2 3.8 3.8 2 6 2H38" stroke="#b88928" stroke-width="3"/><circle cx="10" cy="10" r="3" fill="#f5b932"/>
+            </svg>
+            <svg style="position:absolute; top:18px; right:18px; width:44px; height:44px; z-index:16;" viewBox="0 0 40 40" fill="none">
+              <path d="M38 38V6C38 3.8 36.2 2 34 2H2" stroke="#b88928" stroke-width="3"/><circle cx="30" cy="10" r="3" fill="#f5b932"/>
+            </svg>
+            <svg style="position:absolute; bottom:18px; left:18px; width:44px; height:44px; z-index:16;" viewBox="0 0 40 40" fill="none">
+              <path d="M2 2V34C2 36.2 3.8 38 6 38H38" stroke="#b88928" stroke-width="3"/><circle cx="10" cy="30" r="3" fill="#f5b932"/>
+            </svg>
+            <svg style="position:absolute; bottom:18px; right:18px; width:44px; height:44px; z-index:16;" viewBox="0 0 40 40" fill="none">
+              <path d="M38 2V34C38 36.2 36.2 38 34 38H2" stroke="#b88928" stroke-width="3"/><circle cx="30" cy="30" r="3" fill="#f5b932"/>
+            </svg>
+          </div>
+
+          <!-- Layer 4: 2 Optional Extra Blank Logo Slots (Hidden by default) -->
+          <img id="cert-extraLogo1" alt="" crossorigin="anonymous" class="hidden" style="position:absolute; z-index:25; object-fit:contain; pointer-events:none;" />
+          <img id="cert-extraLogo2" alt="" crossorigin="anonymous" class="hidden" style="position:absolute; z-index:25; object-fit:contain; pointer-events:none;" />
+
+          <!-- Layer 5: Certificate Content (Explicit relative left/top positioning; NO transforms) -->
+          <div style="position:relative; z-index:20; width:1123px; height:794px; padding:38px 54px 32px 54px; display:flex; flex-direction:column; justify-content:space-between; box-sizing:border-box;">
+
+            <!-- Header Row -->
+            <div style="display:flex; align-items:flex-start; justify-content:space-between;">
+              <!-- Left College Crest -->
+              <div id="box-logoLeft" style="position:relative; left:0px; top:0px; width:100px; height:100px; flex-shrink:0; display:flex; align-items:center; justify-content:center;">
+                <img id="img-logoLeft" alt="College Crest" crossorigin="anonymous" style="width:100%; height:100%; object-fit:contain; display:block;" />
+              </div>
+
+              <!-- Center Header Text Blocks -->
+              <div style="flex:1; text-align:center; padding:0 12px;">
+                <div id="el-collegeName" style="position:relative; left:0px; top:0px; font-weight:800; line-height:1.3; letter-spacing:0.2px;"></div>
+                <div id="el-autonomyText" style="position:relative; left:0px; top:0px; font-weight:700; line-height:1.35; margin-top:4px;"></div>
+                <div id="el-accredBlock" style="position:relative; left:0px; top:0px; margin-top:6px; font-weight:600; line-height:1.4;">
+                  <div id="txt-accred1"></div>
+                  <div id="txt-accred2" style="margin-top:2px;"></div>
+                </div>
+                <div id="el-addressText" style="position:relative; left:0px; top:0px; margin-top:8px; font-weight:800; line-height:1.35;"></div>
+              </div>
+
+              <!-- Right 2 Badges -->
+              <div style="display:flex; align-items:center; flex-shrink:0;">
+                <div id="box-logoRight1" style="position:relative; left:0px; top:0px; width:76px; height:86px; margin-right:10px; display:flex; align-items:center; justify-content:center;">
+                  <img id="img-logoRight1" alt="54th Year Badge" crossorigin="anonymous" style="width:100%; height:100%; object-fit:contain; display:block;" />
+                </div>
+                <div id="box-logoRight2" style="position:relative; left:0px; top:0px; width:86px; height:86px; display:flex; align-items:center; justify-content:center;">
+                  <img id="img-logoRight2" alt="Department Emblem" crossorigin="anonymous" style="width:100%; height:100%; object-fit:contain; display:block;" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Department & Certificate Title -->
+            <div style="text-align:center; margin-top:10px;">
+              <div id="el-deptBlock" style="position:relative; left:0px; top:0px;">
+                <div id="txt-dept1" style="font-weight:800; line-height:1.35;"></div>
+                <div id="txt-dept2" style="font-weight:700; line-height:1.35; margin-top:2px;"></div>
+                <div id="txt-presents" style="font-weight:700; line-height:1.35; margin-top:3px;"></div>
+              </div>
+              <div id="el-certTitle" class="font-serif-tamil" style="position:relative; left:0px; top:0px; margin-top:10px; font-weight:800; line-height:1.3; letter-spacing:0.6px;"></div>
+            </div>
+
+            <!-- Body Paragraph -->
+            <div id="el-bodyBlock" style="position:relative; left:0px; top:0px; padding:0 28px; margin-top:10px; text-align:justify; text-justify:inter-word;">
+              <p id="txt-bodyParagraph" style="margin:0; font-weight:600; text-indent:48px;"></p>
+            </div>
+
+            <!-- 5 Signatories Footer Row -->
+            <div id="el-sigsBlock" style="position:relative; left:0px; top:0px; display:grid; grid-template-columns:repeat(5, 1fr); column-gap:12px; align-items:end; margin-top:12px;"></div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- BAKED-IN PUBLISHED CONFIG BLOCK (Updated automatically on Publish)      -->
+  <!-- ======================================================================= -->
+  <script id="baked-config" type="application/json">null</script>
+
+  <!-- ======================================================================= -->
+  <!-- APPLICATION SCRIPT (BOTTOM-OF-BODY CLEAN EVENT DELEGATION)              -->
+  <!-- ======================================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'knac_tamil_cert_v5';
+      var GITHUB_API_URL = 'https://api.github.com/repos/praveenkumar6228-jpg/tamil-certificate-link-2/contents/';
+      var GITHUB_RAW_BASE = 'https://raw.githubusercontent.com/praveenkumar6228-jpg/tamil-certificate-link-2/main/';
+
+      var COLOR_SWATCHES = [
+        { hex: '#8b1c1c', name: 'Maroon' },
+        { hex: '#1e3a5f', name: 'Navy' },
+        { hex: '#111827', name: 'Black' },
+        { hex: '#556b2f', name: 'Olive' },
+        { hex: '#b45309', name: 'Gold' },
+        { hex: '#1e40af', name: 'Royal Blue' },
+        { hex: '#7c2d12', name: 'Brown' }
+      ];
+
+      /* Built-in CORS-Free SVG Placeholders for fallback if repo file not found */
+      var SVG_CREST_LEFT = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">' +
+        '<circle cx="60" cy="60" r="56" fill="#ffffff" stroke="#1e3a8a" stroke-width="5"/>' +
+        '<circle cx="60" cy="60" r="47" fill="none" stroke="#b88928" stroke-width="2" stroke-dasharray="4 2"/>' +
+        '<path d="M35 68 L60 32 L85 68 Z" fill="#1e3a8a" opacity="0.16"/>' +
+        '<text x="60" y="54" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="800" fill="#1e3a8a">KNAC</text>' +
+        '<text x="60" y="72" text-anchor="middle" font-family="sans-serif" font-size="8.5" font-weight="700" fill="#8b1c1c">ESTD. 1973</text>' +
+        '<text x="60" y="88" text-anchor="middle" font-family="sans-serif" font-size="7.5" font-weight="700" fill="#1e3a8a">COIMBATORE</text>' +
+        '</svg>'
+      );
+
+      var SVG_BADGE_54 = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 115">' +
+        '<defs><linearGradient id="g54" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fde047"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs>' +
+        '<circle cx="50" cy="48" r="40" fill="url(#g54)" stroke="#78350f" stroke-width="3"/>' +
+        '<circle cx="50" cy="48" r="33" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>' +
+        '<text x="50" y="56" text-anchor="middle" font-family="sans-serif" font-size="28" font-weight="900" fill="#991b1b">54</text>' +
+        '<path d="M22 84 L78 84 L70 108 L50 98 L30 108 Z" fill="#8b1c1c"/>' +
+        '<text x="50" y="95" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="800" fill="#fef08a">YEARS</text>' +
+        '</svg>'
+      );
+
+      var SVG_DEPT_EMBLEM = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">' +
+        '<circle cx="60" cy="60" r="55" fill="#f8fafc" stroke="#334155" stroke-width="4"/>' +
+        '<circle cx="60" cy="60" r="45" fill="none" stroke="#64748b" stroke-width="1.5"/>' +
+        '<text x="60" y="58" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="800" fill="#1e293b">தமிழ்</text>' +
+        '<text x="60" y="80" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="700" fill="#475569">DEPARTMENT</text>' +
+        '</svg>'
+      );
+
+      /* Default Application State */
+      var DEFAULT_STATE = {
+        accessCode: 'TAMIL2026',
+        adminUser: 'admin',
+        adminPass: 'admin123',
+
+        collegeName: 'கொங்குநாடு கலை அறிவியல் கல்லூரி',
+        autonomyText: '(தன்னாட்சி)',
+        accred1: "(தேசிய மதிப்பீட்டு மீள்தர நிர்ணயக் குழுவின் 'A+' தகுதி பெற்றது)",
+        accred2: '(பல்கலைக்கழக நிதிநல்கைக் குழுவின் தனிச்சிறப்புத்திறன் கல்லூரித் தகுதி பெற்றது)',
+        addressText: 'கோயம்புத்தூர் - 641 029.',
+        dept1: 'தமிழ்த்துறை',
+        dept2: '(முதுகலை தமிழிலக்கியம்)',
+        presentsText: 'வழங்கும்',
+        certTitle: 'பாராட்டுச் சான்றிதழ்',
+        eventDate: '08.12.2026',
+        eventTopic: 'அறநூற்கருத்தும் அன்றாட வாழ்வும்',
+        bodySuffix: 'என்னும் தலைப்பில் சொற்பொழிவில் கலந்து கொண்டமைக்காக பாராட்டி சான்றிதழ் வழங்கப்படுகிறது.',
+        sampleName: 'பிரவீன் குமார்',
+
+        elements: {
+          collegeName:  { size: 26,   x: 0, y: 0, color: '#8b1c1c' },
+          autonomyText: { size: 17,   x: 0, y: 0, color: '#8b1c1c' },
+          accredBlock:  { size: 13,   x: 0, y: 0, color: '#1f2937' },
+          addressText:  { size: 17,   x: 0, y: 0, color: '#111827' },
+          deptBlock:    { size: 23,   x: 0, y: 0, color: '#1e3a5f' },
+          certTitle:    { size: 33,   x: 0, y: 0, color: '#556b2f' },
+          bodyBlock:    { size: 19.5, x: 0, y: 0, color: '#111827' },
+          sigsBlock:    { size: 12.5, x: 0, y: 0, color: '#8b1c1c' }
+        },
+
+        colors: {
+          participantName: '#1e3a8a',
+          eventDate:       '#8b1c1c',
+          eventTopic:      '#1e3a8a',
+          sigRole:         '#8b1c1c',
+          sigName:         '#111827'
+        },
+
+        bodyLineHeight: 1.85,
+        sigGap: 4,
+        sigHeight: 56,
+
+        showGoldBorder: false,
+        bgFit: 'fill',
+        bgOpacity: 100,
+        bgScale: 100,
+        bgX: 0,
+        bgY: 0,
+        bgWash: 0,
+
+        logos: {
+          logoLeft:   { show: true,  size: 100, x: 0,  y: 0 },
+          logoRight1: { show: true,  size: 76,  x: 0,  y: 0 },
+          logoRight2: { show: true,  size: 86,  x: 0,  y: 0 },
+          extraLogo1: { show: false, size: 72,  x: 15, y: 12 },
+          extraLogo2: { show: false, size: 72,  x: 85, y: 12 }
+        },
+
+        signatories: [
+          { role: 'நிகழ்வு ஒருங்கிணைப்பாளர்', name: 'முனைவர். ம. பிரவீன் குமார்' },
+          { role: 'சுயநிதிப்பிரிவு தமிழ்த்துறைத் தலைவர்', name: 'முனைவர். அ. இராஜலட்சுமி' },
+          { role: 'கல்விப்புல ஒருங்கிணைப்பாளர்', name: 'முனைவர். அ. முத்துசாமி' },
+          { role: 'முதல்வர்', name: 'முனைவர். வே. சங்கீதா' },
+          { role: 'செயலர்', name: 'டாக்டர். சி. ஏ. வாசுகி' }
+        ],
+
+        assets: {
+          bgImage: '',
+          logoLeft: '',
+          logoRight1: '',
+          logoRight2: '',
+          extraLogo1: '',
+          extraLogo2: '',
+          sig0: '',
+          sig1: '',
+          sig2: '',
+          sig3: '',
+          sig4: ''
+        }
+      };
+
+      var ELEMENT_META = [
+        { key: 'collegeName',  label: '1. College Name',                     min: 18, max: 42, step: 1,   hasColor: true },
+        { key: 'autonomyText', label: '2. Autonomy Subtitle ((தன்னாட்சி))',  min: 12, max: 28, step: 1,   hasColor: true },
+        { key: 'accredBlock',  label: '3. Accreditation Lines (NAAC / UGC)', min: 9,  max: 22, step: 0.5, hasColor: true },
+        { key: 'addressText',  label: '4. கோயம்புத்தூர் - 641 029.',         min: 10, max: 32, step: 0.5, hasColor: true },
+        { key: 'deptBlock',    label: '5. Department (தமிழ்த்துறை)',          min: 16, max: 36, step: 1,   hasColor: true },
+        { key: 'certTitle',    label: '6. Certificate Title',                min: 22, max: 50, step: 1,   hasColor: true },
+        { key: 'bodyBlock',    label: '7. Body Paragraph Text',              min: 14, max: 30, step: 1,   hasColor: true },
+        { key: 'sigsBlock',    label: '8. Signatures Row Layout & Size',     min: 9,  max: 18, step: 0.5, hasColor: false }
+      ];
+
+      var EXTRA_COLOR_META = [
+        { key: 'participantName', label: 'Participant Name Color' },
+        { key: 'eventDate',       label: 'Event Date Color (08.12.2026)' },
+        { key: 'eventTopic',      label: 'Event Topic Color' },
+        { key: 'sigRole',         label: 'Signatory Role Color' },
+        { key: 'sigName',         label: 'Signatory Name Color' }
+      ];
+
+      var LOGO_META = [
+        { key: 'logoLeft',   title: 'Main Logo 1: Left College Logo',      extra: false, minX: -200, maxX: 200, minY: -200, maxY: 200, unit: 'px', nudge: 2 },
+        { key: 'logoRight1', title: 'Main Logo 2: Right 54th Year Badge',  extra: false, minX: -200, maxX: 200, minY: -200, maxY: 200, unit: 'px', nudge: 2 },
+        { key: 'logoRight2', title: 'Main Logo 3: Far-Right Dept Emblem',  extra: false, minX: -200, maxX: 200, minY: -200, maxY: 200, unit: 'px', nudge: 2 },
+        { key: 'extraLogo1', title: 'Extra Logo 1 (Optional Blank Slot)',  extra: true,  minX: 0,    maxX: 100, minY: 0,    maxY: 100, unit: '%',  nudge: 1 },
+        { key: 'extraLogo2', title: 'Extra Logo 2 (Optional Blank Slot)',  extra: true,  minX: 0,    maxX: 100, minY: 0,    maxY: 100, unit: '%',  nudge: 1 }
+      ];
+
+      var state = cloneObj(DEFAULT_STATE);
+      var githubRepoFiles = [];
+      var hasBakedConfig = false;
+      var currentView = 'login';
+      var selectedPrefix = 'செல்வன்';
+      var enteredPartName = '';
+      var zoomFactor = 1;
+      var adminPinned = true;
+      var adminMinimized = false;
+      var resetConfirmArmed = false;
+
+      function cloneObj(o) {
+        return JSON.parse(JSON.stringify(o));
+      }
+
+      function deepMerge(base, src) {
+        if (!src || typeof src !== 'object') return base;
+        var out = cloneObj(base);
+        Object.keys(src).forEach(function (k) {
+          if (src[k] && typeof src[k] === 'object' && !Array.isArray(src[k]) && out[k] && typeof out[k] === 'object') {
+            out[k] = deepMerge(out[k], src[k]);
+          } else if (src[k] !== undefined) {
+            out[k] = src[k];
+          }
+        });
+        return out;
+      }
+
+      function escHtml(s) {
+        return String(s || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      /* Build relative ./ URL when hosted on Vercel/GitHub Pages, or raw.githubusercontent fallback in sandbox preview */
+      function buildRepoAssetUrl(filename) {
+        var encoded = encodeURIComponent(filename);
+        var host = window.location.hostname || '';
+        var proto = window.location.protocol || '';
+        if (proto === 'http:' || proto === 'https:') {
+          if (host.indexOf('vercel.app') !== -1 || host.indexOf('github.io') !== -1 || host.indexOf('netlify.app') !== -1) {
+            return './' + encoded;
+          }
+        }
+        return GITHUB_RAW_BASE + encoded;
+      }
+
+      function loadState() {
+        var baked = null;
+        try {
+          var el = document.getElementById('baked-config');
+          if (el && el.textContent.trim() && el.textContent.trim() !== 'null') {
+            baked = JSON.parse(el.textContent);
+          }
+        } catch (e) {}
+
+        var local = null;
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) local = JSON.parse(raw);
+        } catch (e) {}
+
+        if (baked && typeof baked === 'object') {
+          hasBakedConfig = true;
+          state = deepMerge(DEFAULT_STATE, baked);
+        } else {
+          hasBakedConfig = false;
+          state = cloneObj(DEFAULT_STATE);
+        }
+        if (local && typeof local === 'object') {
+          state = deepMerge(state, local);
+        }
+      }
+
+      function persistState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      function toast(msg, kind) {
+        var box = document.getElementById('toast-box');
+        if (!box) return;
+        var cls = kind === 'error'
+          ? 'bg-red-950/95 border-red-500/60 text-red-200'
+          : kind === 'success'
+            ? 'bg-emerald-950/95 border-emerald-500/60 text-emerald-200'
+            : 'bg-[#111827]/95 border-[#f5b932]/60 text-[#f5b932]';
+        var item = document.createElement('div');
+        item.className = 'pointer-events-auto px-4 py-3 rounded-xl border text-xs font-bold shadow-2xl transition-all duration-300 ' + cls;
+        item.textContent = msg;
+        box.appendChild(item);
+        setTimeout(function () {
+          item.style.opacity = '0';
+          item.style.transform = 'translateY(8px)';
+          setTimeout(function () { item.remove(); }, 280);
+        }, 3200);
+      }
+
+      /* =================================================================== */
+      /* CROSS-DEVICE GITHUB AUTO-LOAD & FILENAME MATCHING                   */
+      /* =================================================================== */
+      function populateGitHubDropdowns() {
+        var selects = document.querySelectorAll('.gh-repo-select');
+        selects.forEach(function (sel) {
+          var currentVal = sel.value;
+          var opts = '<option value="">-- Select GitHub Repo File (' + githubRepoFiles.length + ' images) --</option>';
+          githubRepoFiles.forEach(function (f) {
+            var url = buildRepoAssetUrl(f.name);
+            opts += '<option value="' + escHtml(url) + '">' + escHtml(f.name) + '</option>';
+          });
+          sel.innerHTML = opts;
+          if (currentVal) sel.value = currentVal;
+        });
+      }
+
+      async function autoLoadGitHubRepoAssets(forceOverride) {
+        var badge = document.getElementById('github-sync-badge');
+        try {
+          var res = await fetch(GITHUB_API_URL, { headers: { 'Accept': 'application/vnd.github.v3+json' } });
+          if (!res.ok) throw new Error('GitHub API status ' + res.status);
+          var items = await res.json();
+          if (!Array.isArray(items)) return;
+
+          githubRepoFiles = items.filter(function (item) {
+            return item && item.type === 'file' && /\.(png|jpg|jpeg|webp|svg)$/i.test(item.name);
+          });
+
+          populateGitHubDropdowns();
+
+          /* Skip automatic overwrite if baked-in published config already exists (unless manually re-synced) */
+          if (hasBakedConfig && !forceOverride) {
+            if (badge) badge.textContent = 'Published Config Active ✓';
+            return;
+          }
+
+          var changed = false;
+
+          /* 1. Filename matching /firefly/i -> Left College Logo (logoLeft) */
+          var leftMatch = githubRepoFiles.find(function (f) { return /firefly/i.test(f.name); });
+          if (leftMatch && (forceOverride || !state.assets.logoLeft)) {
+            state.assets.logoLeft = buildRepoAssetUrl(leftMatch.name);
+            state.logos.logoLeft.show = true;
+            changed = true;
+          }
+
+          /* 2. Filename matching /year/i -> Right 54th Year Badge (logoRight1) */
+          var yearMatch = githubRepoFiles.find(function (f) { return /year/i.test(f.name); });
+          if (yearMatch && (forceOverride || !state.assets.logoRight1)) {
+            state.assets.logoRight1 = buildRepoAssetUrl(yearMatch.name);
+            state.logos.logoRight1.show = true;
+            changed = true;
+          }
+
+          /* 3. Filename matching /new logo/i -> Far-Right Department Logo (logoRight2) */
+          var deptMatch = githubRepoFiles.find(function (f) { return /new logo/i.test(f.name); });
+          if (deptMatch && (forceOverride || !state.assets.logoRight2)) {
+            state.assets.logoRight2 = buildRepoAssetUrl(deptMatch.name);
+            state.logos.logoRight2.show = true;
+            changed = true;
+          }
+
+          /* 4. Filename matching /^IMG-.*\.(jpg|jpeg|png)$/i -> Certificate Background (bgImage) */
+          var bgMatch = githubRepoFiles.find(function (f) { return /^IMG-.*\.(jpg|jpeg|png)$/i.test(f.name); });
+          if (bgMatch && (forceOverride || !state.assets.bgImage)) {
+            state.assets.bgImage = buildRepoAssetUrl(bgMatch.name);
+            changed = true;
+          }
+
+          /* 5. All filenames matching /பாராட்டுச் சான்றிதழ்/i sorted alphabetically -> 5 Signatures (sig0..sig4) */
+          var sigMatches = githubRepoFiles
+            .filter(function (f) { return /பாராட்டுச் சான்றிதழ்/i.test(f.name); })
+            .sort(function (a, b) { return a.name.localeCompare(b.name); });
+
+          sigMatches.slice(0, 5).forEach(function (f, idx) {
+            if (forceOverride || !state.assets['sig' + idx]) {
+              state.assets['sig' + idx] = buildRepoAssetUrl(f.name);
+              changed = true;
+            }
+          });
+
+          if (badge) {
+            badge.textContent = 'GitHub Auto-Loaded (' + githubRepoFiles.length + ' files) ✓';
+          }
+
+          if (changed) {
+            if (currentView === 'admin') {
+              syncAdminControlsFromState();
+            }
+            renderCertificate();
+          }
+        } catch (err) {
+          if (badge) {
+            badge.textContent = 'GitHub Offline (Using Local/Fallback)';
+          }
+        }
+      }
+
+      /* =================================================================== */
+      /* IMAGE COMPRESSION (TRUE PNG ALPHA + JPEG BG + WHITE BG REMOVER)     */
+      /* =================================================================== */
+      function processUploadFile(file, preservePngAlpha, maxDim) {
+        return new Promise(function (resolve, reject) {
+          var reader = new FileReader();
+          reader.onerror = function () { reject(new Error('File read error')); };
+          reader.onload = function () {
+            var img = new Image();
+            img.onerror = function () { reject(new Error('Invalid image')); };
+            img.onload = function () {
+              var w = img.naturalWidth || img.width;
+              var h = img.naturalHeight || img.height;
+              if (w > maxDim || h > maxDim) {
+                if (w >= h) {
+                  h = Math.round((h * maxDim) / w);
+                  w = maxDim;
+                } else {
+                  w = Math.round((w * maxDim) / h);
+                  h = maxDim;
+                }
+              }
+              var c = document.createElement('canvas');
+              c.width = w;
+              c.height = h;
+              var ctx = c.getContext('2d');
+              ctx.clearRect(0, 0, w, h);
+              ctx.drawImage(img, 0, 0, w, h);
+              if (preservePngAlpha) {
+                resolve(c.toDataURL('image/png'));
+              } else {
+                resolve(c.toDataURL('image/jpeg', 0.85));
+              }
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function stripWhiteBackground(srcUrl) {
+        return new Promise(function (resolve, reject) {
+          var img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.onerror = function () { reject(new Error('Image error (CORS or invalid file)')); };
+          img.onload = function () {
+            try {
+              var c = document.createElement('canvas');
+              c.width = img.naturalWidth || img.width;
+              c.height = img.naturalHeight || img.height;
+              var ctx = c.getContext('2d');
+              ctx.drawImage(img, 0, 0);
+              var frame = ctx.getImageData(0, 0, c.width, c.height);
+              var d = frame.data;
+              for (var i = 0; i < d.length; i += 4) {
+                if (d[i] >= 224 && d[i + 1] >= 224 && d[i + 2] >= 224) {
+                  d[i + 3] = 0;
+                }
+              }
+              ctx.putImageData(frame, 0, 0);
+              resolve(c.toDataURL('image/png'));
+            } catch (e) {
+              reject(e);
+            }
+          };
+          img.src = srcUrl;
+        });
+      }
+
+      /* =================================================================== */
+      /* RENDER CERTIFICATE (1:1 WYSIWYG — NO TRANSFORM ON INNER NODES)      */
+      /* =================================================================== */
+      function renderCertificate() {
+        var badge = document.getElementById('badge-access-code');
+        if (badge) badge.textContent = state.accessCode || 'TAMIL2026';
+
+        var cardTopic = document.getElementById('part-card-topic');
+        var cardDate = document.getElementById('part-card-date');
+        if (cardTopic) cardTopic.textContent = state.eventTopic || '';
+        if (cardDate) cardDate.textContent = state.eventDate || '';
+
+        /* Layer 1: Background DIV */
+        var bgLayer = document.getElementById('cert-bg-layer');
+        if (state.assets && state.assets.bgImage) {
+          var scalePct = state.bgScale || 100;
+          var fit = state.bgFit || 'fill';
+          bgLayer.style.backgroundImage = 'url("' + state.assets.bgImage + '")';
+          bgLayer.style.opacity = (state.bgOpacity !== undefined ? state.bgOpacity : 100) / 100;
+          bgLayer.style.backgroundPosition = 'calc(50% + ' + (state.bgX || 0) + 'px) calc(50% + ' + (state.bgY || 0) + 'px)';
+          if (fit === 'fill') {
+            bgLayer.style.backgroundSize = scalePct + '% ' + scalePct + '%';
+          } else if (fit === 'cover') {
+            bgLayer.style.backgroundSize = scalePct === 100 ? 'cover' : (scalePct + '% auto');
+          } else {
+            bgLayer.style.backgroundSize = scalePct === 100 ? 'contain' : (scalePct + '% auto');
+          }
+        } else {
+          bgLayer.style.backgroundImage = 'none';
+          bgLayer.style.opacity = '0';
+        }
+
+        /* Layer 2: Soft White Wash Overlay */
+        document.getElementById('cert-bg-wash').style.opacity = (state.bgWash || 0) / 100;
+
+        /* Layer 3: Gold Border & 4 Corner Accents (Off by default unless toggled on) */
+        document.getElementById('cert-frame-group').style.display = state.showGoldBorder ? 'block' : 'none';
+
+        /* Layer 5: 8 Text Elements */
+        var els = state.elements;
+        var cols = state.colors;
+
+        var elCollege = document.getElementById('el-collegeName');
+        elCollege.textContent = state.collegeName;
+        elCollege.style.fontSize = els.collegeName.size + 'px';
+        elCollege.style.color = els.collegeName.color;
+        elCollege.style.left = els.collegeName.x + 'px';
+        elCollege.style.top = els.collegeName.y + 'px';
+
+        var elAuto = document.getElementById('el-autonomyText');
+        elAuto.textContent = state.autonomyText;
+        elAuto.style.fontSize = els.autonomyText.size + 'px';
+        elAuto.style.color = els.autonomyText.color;
+        elAuto.style.left = els.autonomyText.x + 'px';
+        elAuto.style.top = els.autonomyText.y + 'px';
+
+        var elAccred = document.getElementById('el-accredBlock');
+        document.getElementById('txt-accred1').textContent = state.accred1;
+        document.getElementById('txt-accred2').textContent = state.accred2;
+        elAccred.style.fontSize = els.accredBlock.size + 'px';
+        elAccred.style.color = els.accredBlock.color;
+        elAccred.style.left = els.accredBlock.x + 'px';
+        elAccred.style.top = els.accredBlock.y + 'px';
+
+        var elAddr = document.getElementById('el-addressText');
+        elAddr.textContent = state.addressText;
+        elAddr.style.fontSize = els.addressText.size + 'px';
+        elAddr.style.color = els.addressText.color;
+        elAddr.style.left = els.addressText.x + 'px';
+        elAddr.style.top = els.addressText.y + 'px';
+
+        var elDept = document.getElementById('el-deptBlock');
+        var txtDept1 = document.getElementById('txt-dept1');
+        var txtDept2 = document.getElementById('txt-dept2');
+        var txtPres = document.getElementById('txt-presents');
+        txtDept1.textContent = state.dept1;
+        txtDept2.textContent = state.dept2;
+        txtPres.textContent = state.presentsText;
+        txtDept1.style.fontSize = els.deptBlock.size + 'px';
+        txtDept2.style.fontSize = Math.max(12, els.deptBlock.size - 6) + 'px';
+        txtPres.style.fontSize = Math.max(12, els.deptBlock.size - 7) + 'px';
+        elDept.style.color = els.deptBlock.color;
+        elDept.style.left = els.deptBlock.x + 'px';
+        elDept.style.top = els.deptBlock.y + 'px';
+
+        var elTitle = document.getElementById('el-certTitle');
+        elTitle.textContent = state.certTitle;
+        elTitle.style.fontSize = els.certTitle.size + 'px';
+        elTitle.style.color = els.certTitle.color;
+        elTitle.style.left = els.certTitle.x + 'px';
+        elTitle.style.top = els.certTitle.y + 'px';
+
+        /* Body Paragraph */
+        var elBody = document.getElementById('el-bodyBlock');
+        var pBody = document.getElementById('txt-bodyParagraph');
+        var displayName = currentView === 'participant'
+          ? (enteredPartName.trim() || 'பிரவீன் குமார்')
+          : (state.sampleName || 'பிரவீன் குமார்');
+        var displayPrefix = currentView === 'participant' ? selectedPrefix : 'செல்வன்';
+        var prefixMarkup = displayPrefix ? '<span style="font-weight:700;">' + escHtml(displayPrefix) + ' </span>' : '';
+
+        pBody.style.fontSize = els.bodyBlock.size + 'px';
+        pBody.style.lineHeight = state.bodyLineHeight || 1.85;
+        pBody.style.color = els.bodyBlock.color;
+        pBody.innerHTML =
+          prefixMarkup +
+          '<span style="font-weight:800; color:' + escHtml(cols.participantName) + '; padding:0 6px; text-decoration:none;">' + escHtml(displayName) + '</span>' +
+          ' அவர்கள் ' +
+          '<span style="color:' + escHtml(cols.eventDate) + '; font-weight:800;">' + escHtml(state.eventDate) + '</span>' +
+          ' அன்று ' +
+          '<span style="color:' + escHtml(cols.eventTopic) + '; font-weight:800;">“' + escHtml(state.eventTopic) + '”</span> ' +
+          escHtml(state.bodySuffix);
+        elBody.style.left = els.bodyBlock.x + 'px';
+        elBody.style.top = els.bodyBlock.y + 'px';
+
+        /* 3 Main Logos */
+        renderMainLogo('box-logoLeft', 'img-logoLeft', state.logos.logoLeft, state.assets.logoLeft || SVG_CREST_LEFT, 1);
+        renderMainLogo('box-logoRight1', 'img-logoRight1', state.logos.logoRight1, state.assets.logoRight1 || SVG_BADGE_54, 1.12);
+        renderMainLogo('box-logoRight2', 'img-logoRight2', state.logos.logoRight2, state.assets.logoRight2 || SVG_DEPT_EMBLEM, 1);
+
+        /* 2 Extra Logos */
+        renderExtraLogo('cert-extraLogo1', state.logos.extraLogo1, state.assets.extraLogo1);
+        renderExtraLogo('cert-extraLogo2', state.logos.extraLogo2, state.assets.extraLogo2);
+
+        /* 5 Signatories Footer Row */
+        var elSigs = document.getElementById('el-sigsBlock');
+        elSigs.style.left = els.sigsBlock.x + 'px';
+        elSigs.style.top = els.sigsBlock.y + 'px';
+        var sigFont = els.sigsBlock.size || 12.5;
+        var sigH = state.sigHeight || 56;
+        var sigGap = state.sigGap !== undefined ? state.sigGap : 4;
+
+        elSigs.innerHTML = state.signatories.map(function (sig, idx) {
+          var dataUrl = state.assets['sig' + idx];
+          var imgBlock = dataUrl
+            ? '<img src="' + escHtml(dataUrl) + '" alt="Signature" crossorigin="anonymous" style="height:' + sigH + 'px; max-width:100%; object-fit:contain; display:block; margin:0 auto;" />'
+            : '<div style="height:' + sigH + 'px; display:flex; align-items:flex-end; justify-content:center;"><div style="width:72%; border-bottom:1px dashed #94a3b8; margin-bottom:6px;"></div></div>';
+          return (
+            '<div style="text-align:center; display:flex; flex-direction:column; align-items:center; justify-content:flex-end;">' +
+              '<div style="width:100%; margin-bottom:' + sigGap + 'px;">' + imgBlock + '</div>' +
+              '<div style="color:' + escHtml(cols.sigRole) + '; font-weight:800; font-size:' + sigFont + 'px; line-height:1.3;">' + escHtml(sig.role) + '</div>' +
+              '<div style="color:' + escHtml(cols.sigName) + '; font-weight:700; font-size:' + Math.max(10, sigFont - 0.5) + 'px; line-height:1.3; margin-top:2px;">' + escHtml(sig.name) + '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      function renderMainLogo(boxId, imgId, cfg, src, ratioH) {
+        var box = document.getElementById(boxId);
+        var img = document.getElementById(imgId);
+        if (!box || !img) return;
+        box.style.width = cfg.size + 'px';
+        box.style.height = Math.round(cfg.size * ratioH) + 'px';
+        box.style.visibility = cfg.show ? 'visible' : 'hidden';
+        box.style.left = cfg.x + 'px';
+        box.style.top = cfg.y + 'px';
+        img.src = src;
+      }
+
+      function renderExtraLogo(imgId, cfg, src) {
+        var img = document.getElementById(imgId);
+        if (!img) return;
+        if (cfg.show && src) {
+          img.src = src;
+          img.style.width = cfg.size + 'px';
+          img.style.height = cfg.size + 'px';
+          var pxLeft = Math.round((cfg.x / 100) * 1123 - cfg.size / 2);
+          var pxTop = Math.round((cfg.y / 100) * 794 - cfg.size / 2);
+          img.style.left = pxLeft + 'px';
+          img.style.top = pxTop + 'px';
+          img.classList.remove('hidden');
+        } else {
+          img.classList.add('hidden');
+        }
+      }
+
+      function scaleCertificate() {
+        var viewport = document.getElementById('cert-viewport');
+        var scaleWrap = document.getElementById('cert-scale-wrap');
+        var host = currentView === 'participant'
+          ? document.getElementById('mount-participant')
+          : currentView === 'admin'
+            ? document.getElementById('mount-admin')
+            : document.getElementById('cert-parking');
+        if (!viewport || !scaleWrap || !host) return;
+        if (viewport.parentElement !== host) {
+          host.appendChild(viewport);
+        }
+        if (currentView === 'login') return;
+
+        var availW = Math.max(240, host.clientWidth - 16);
+        var scale = availW / 1123;
+        if (currentView === 'admin' && window.innerWidth < 1024) {
+          var maxMobileH = Math.max(150, window.innerHeight * 0.30);
+          scale = Math.min(scale, maxMobileH / 794);
+        }
+        var finalScale = Math.max(0.18, Math.min(1.6, scale * zoomFactor));
+        scaleWrap.style.transform = 'scale(' + finalScale + ')';
+        viewport.style.width = Math.round(1123 * finalScale) + 'px';
+        viewport.style.height = Math.round(794 * finalScale) + 'px';
+      }
+
+      function setView(viewName) {
+        currentView = viewName;
+        document.getElementById('view-login').classList.toggle('hidden', viewName !== 'login');
+        document.getElementById('view-participant').classList.toggle('hidden', viewName !== 'participant');
+        document.getElementById('view-admin').classList.toggle('hidden', viewName !== 'admin');
+        zoomFactor = 1;
+        if (viewName === 'admin') {
+          syncAdminControlsFromState();
+        }
+        renderCertificate();
+        requestAnimationFrame(scaleCertificate);
+      }
+
+      /* =================================================================== */
+      /* BUILD & SYNC ADMIN CONTROLS                                         */
+      /* =================================================================== */
+      function buildColorControlHtml(targetType, targetKey, labelText) {
+        var swatches = COLOR_SWATCHES.map(function (sw) {
+          return '<button type="button" data-action="pick-swatch" data-ctype="' + targetType + '" data-ckey="' + targetKey + '" data-hex="' + sw.hex + '" title="' + sw.name + '" ' +
+            'class="w-5 h-5 rounded-full border border-slate-600 hover:scale-110 transition shrink-0" style="background:' + sw.hex + ';"></button>';
+        }).join('');
+
+        return (
+          '<div class="p-2 rounded-lg bg-[#0b1120] border border-slate-800 space-y-1.5">' +
+            '<div class="flex items-center justify-between gap-2">' +
+              '<span class="text-[10.5px] font-bold text-slate-300">' + escHtml(labelText) + '</span>' +
+              '<div class="flex items-center gap-1.5">' +
+                '<input type="color" data-color-type="' + targetType + '" data-color-key="' + targetKey + '" class="w-6 h-6 rounded" />' +
+                '<span id="hex-' + targetType + '-' + targetKey + '" class="text-[10px] font-mono text-[#f5b932] uppercase w-14 text-center bg-[#111827] px-1 py-0.5 rounded border border-slate-800"></span>' +
+                '<button type="button" data-action="reset-color" data-ctype="' + targetType + '" data-ckey="' + targetKey + '" ' +
+                  'class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[9.5px] font-bold text-slate-300">Reset</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="flex items-center gap-1.5 flex-wrap">' + swatches + '</div>' +
+          '</div>'
+        );
+      }
+
+      function buildAdminUI() {
+        document.getElementById('extra-colors-container').innerHTML = EXTRA_COLOR_META.map(function (cm) {
+          return buildColorControlHtml('extra', cm.key, cm.label);
+        }).join('');
+
+        document.getElementById('text-elements-container').innerHTML = ELEMENT_META.map(function (m) {
+          var colorHtml = m.hasColor ? buildColorControlHtml('el', m.key, 'Font Color') : '';
+          return (
+            '<div class="p-3 rounded-xl bg-[#0b1120] border border-slate-800 space-y-2.5">' +
+              '<div class="flex items-center justify-between gap-2">' +
+                '<span class="text-[11px] font-bold text-slate-200">' + escHtml(m.label) + '</span>' +
+                '<button type="button" data-action="reset-el-pos" data-key="' + m.key + '" ' +
+                  'class="px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-slate-300 shrink-0">Reset Pos</button>' +
+              '</div>' +
+              '<div>' +
+                '<div class="flex justify-between text-[10.5px] mb-0.5">' +
+                  '<span class="text-slate-400">Font Size</span>' +
+                  '<span id="lbl-elsize-' + m.key + '" class="font-mono text-[#f5b932] font-bold"></span>' +
+                '</div>' +
+                '<input data-el-prop="size" data-key="' + m.key + '" type="range" min="' + m.min + '" max="' + m.max + '" step="' + m.step + '" class="w-full" />' +
+              '</div>' +
+              colorHtml +
+              '<div class="grid grid-cols-2 gap-2.5">' +
+                '<div>' +
+                  '<div class="flex justify-between text-[10.5px] mb-0.5">' +
+                    '<span class="text-slate-400">Side (X)</span>' +
+                    '<span id="lbl-elx-' + m.key + '" class="font-mono text-[#f5b932] font-bold">0px</span>' +
+                  '</div>' +
+                  '<input data-el-prop="x" data-key="' + m.key + '" type="range" min="-200" max="200" step="1" class="w-full" />' +
+                '</div>' +
+                '<div>' +
+                  '<div class="flex justify-between text-[10.5px] mb-0.5">' +
+                    '<span class="text-slate-400">Up/Down (Y)</span>' +
+                    '<span id="lbl-ely-' + m.key + '" class="font-mono text-[#f5b932] font-bold">0px</span>' +
+                  '</div>' +
+                  '<input data-el-prop="y" data-key="' + m.key + '" type="range" min="-200" max="200" step="1" class="w-full" />' +
+                '</div>' +
+              '</div>' +
+              '<div class="flex items-center gap-1.5">' +
+                '<button type="button" data-action="nudge-el" data-key="' + m.key + '" data-dx="-2" data-dy="0" class="w-8 h-7 rounded-lg bg-slate-800 hover:bg-[#f5b932] hover:text-[#0b1120] text-[#f5b932] font-bold text-xs">◀</button>' +
+                '<button type="button" data-action="nudge-el" data-key="' + m.key + '" data-dx="0" data-dy="-2" class="w-8 h-7 rounded-lg bg-slate-800 hover:bg-[#f5b932] hover:text-[#0b1120] text-[#f5b932] font-bold text-xs">▲</button>' +
+                '<button type="button" data-action="nudge-el" data-key="' + m.key + '" data-dx="0" data-dy="2" class="w-8 h-7 rounded-lg bg-slate-800 hover:bg-[#f5b932] hover:text-[#0b1120] text-[#f5b932] font-bold text-xs">▼</button>' +
+                '<button type="button" data-action="nudge-el" data-key="' + m.key + '" data-dx="2" data-dy="0" class="w-8 h-7 rounded-lg bg-slate-800 hover:bg-[#f5b932] hover:text-[#0b1120] text-[#f5b932] font-bold text-xs">▶</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+
+        document.getElementById('logos-container').innerHTML = LOGO_META.map(function (lm) {
+          return (
+            '<div class="bg-[#111827] border ' + (lm.extra ? 'border-[#f5b932]/40' : 'border-slate-800') + ' rounded-2xl p-3.5 space-y-2.5">' +
+              '<div class="flex items-center justify-between gap-2 flex-wrap">' +
+                '<div>' +
+                  '<p class="text-xs font-extrabold ' + (lm.extra ? 'text-[#f5b932]' : 'text-white') + '">' + escHtml(lm.title) + '</p>' +
+                  '<p id="status-' + lm.key + '" class="text-[11px] text-slate-400"></p>' +
+                '</div>' +
+                '<div class="flex items-center gap-1.5 flex-wrap">' +
+                  '<label class="relative inline-flex items-center cursor-pointer" title="Show/Hide">' +
+                    '<input data-logo-show="' + lm.key + '" type="checkbox" class="sr-only peer" />' +
+                    '<div class="w-9 h-5 bg-slate-700 rounded-full peer peer-checked:after:translate-x-full after:content-[\'\'] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#f5b932]"></div>' +
+                  '</label>' +
+                  '<label class="px-2.5 py-1 rounded-lg bg-[#f5b932] hover:brightness-110 text-[#0b1120] text-[11px] font-extrabold cursor-pointer">' +
+                    'Upload' +
+                    '<input type="file" accept="image/*" class="hidden asset-file-input" data-asset="' + lm.key + '" />' +
+                  '</label>' +
+                  '<button type="button" data-action="nobg-asset" data-asset="' + lm.key + '" ' +
+                    'class="px-2 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-[10px] font-bold">Remove White Bg</button>' +
+                  '<button type="button" data-action="clear-asset" data-asset="' + lm.key + '" ' +
+                    'class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-red-500/20 text-slate-300 hover:text-red-300 text-[11px] font-bold">✕</button>' +
+                '</div>' +
+              '</div>' +
+              '<div>' +
+                '<select data-gh-picker="' + lm.key + '" class="gh-repo-select w-full px-2.5 py-1.5 rounded-lg bg-[#0b1120] border border-slate-700 text-[11px] text-slate-200">' +
+                  '<option value="">-- Or Pick from GitHub Repo --</option>' +
+                '</select>' +
+              '</div>' +
+              '<div>' +
+                '<div class="flex justify-between text-[11px] mb-0.5"><span class="text-slate-400">Size</span><span id="lbl-logosize-' + lm.key + '" class="font-mono text-[#f5b932] font-bold"></span></div>' +
+                '<input data-logo-prop="size" data-key="' + lm.key + '" type="range" min="30" max="160" step="1" class="w-full" />' +
+              '</div>' +
+              '<div class="grid grid-cols-2 gap-2.5">' +
+                '<div>' +
+                  '<div class="flex justify-between text-[10.5px] mb-0.5"><span class="text-slate-400">Side (X)</span><span id="lbl-logox-' + lm.key + '" class="font-mono text-[#f5b932] font-bold"></span></div>' +
+                  '<input data-logo-prop="x" data-key="' + lm.key + '" type="range" min="' + lm.minX + '" max="' + lm.maxX + '" step="1" class="w-full" />' +
+                '</div>' +
+                '<div>' +
+                  '<div class="flex justify-between text-[10.5px] mb-0.5"><span class="text-slate-400">Up/Down (Y)</span><span id="lbl-logoy-' + lm.key + '" class="font-mono text-[#f5b932] font-bold"></span></div>' +
+                  '<input data-logo-prop="y" data-key="' + lm.key + '" type="range" min="' + lm.minY + '" max="' + lm.maxY + '" step="1" class="w-full" />' +
+                '</div>' +
+              '</div>' +
+              '<div class="flex items-center justify-between pt-0.5">' +
+                '<div class="flex items-center gap-1">' +
+                  '<button type="button" data-action="nudge-logo" data-key="' + lm.key + '" data-dx="-' + lm.nudge + '" data-dy="0" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-[#f5b932] hover:text-[#0b1120] text-[#f5b932] font-bold text-xs">◀</button>' +
+                  '<button type="button" data-action="nudge-logo" data-key="' + lm.key + '" data-dx="0" data-dy="-' + lm.nudge + '" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-[#f5b932] hover:text-[#0b1120] text-[#f5b932] font-bold text-xs">▲</button>' +
+                  '<button type="button" data-action="nudge-logo" data-key="' + lm.key + '" data-dx="0" data-dy="' + lm.nudge + '" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-[#f5b932] hover:text-[#0b1120] text-[#f5b932] font-bold text-xs">▼</button>' +
+                  '<button type="button" data-action="nudge-logo" data-key="' + lm.key + '" data-dx="' + lm.nudge + '" data-dy="0" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-[#f5b932] hover:text-[#0b1120] text-[#f5b932] font-bold text-xs">▶</button>' +
+                '</div>' +
+                '<button type="button" data-action="reset-logo-pos" data-key="' + lm.key + '" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10.5px] font-bold text-slate-300">Reset Pos</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+
+        document.getElementById('sigs-container').innerHTML = [0, 1, 2, 3, 4].map(function (i) {
+          return (
+            '<div class="p-3 rounded-xl bg-[#0b1120] border border-slate-800 space-y-2.5">' +
+              '<div class="flex items-center justify-between gap-2 flex-wrap">' +
+                '<span class="text-xs font-extrabold text-[#f5b932]">Signatory ' + (i + 1) + '</span>' +
+                '<div class="flex items-center gap-1.5">' +
+                  '<label class="px-2.5 py-1 rounded-lg bg-[#f5b932] hover:brightness-110 text-[#0b1120] text-[11px] font-extrabold cursor-pointer">' +
+                    'Upload PNG' +
+                    '<input type="file" accept="image/png,image/webp,image/*" class="hidden asset-file-input" data-asset="sig' + i + '" />' +
+                  '</label>' +
+                  '<button type="button" data-action="nobg-asset" data-asset="sig' + i + '" ' +
+                    'class="px-2 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-[10px] font-bold">Remove White Bg</button>' +
+                  '<button type="button" data-action="clear-asset" data-asset="sig' + i + '" ' +
+                    'class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-red-500/20 text-slate-300 hover:text-red-300 text-[11px] font-bold">✕</button>' +
+                '</div>' +
+              '</div>' +
+              '<div>' +
+                '<select data-gh-picker="sig' + i + '" class="gh-repo-select w-full px-2.5 py-1.5 rounded-lg bg-[#111827] border border-slate-700 text-[11px] text-slate-200">' +
+                  '<option value="">-- Or Pick from GitHub Repo --</option>' +
+                '</select>' +
+              '</div>' +
+              '<div class="checkerboard rounded-lg h-14 border border-slate-700 flex items-center justify-center overflow-hidden p-1">' +
+                '<img id="thumb-sig' + i + '" alt="" crossorigin="anonymous" class="max-h-full max-w-full object-contain hidden" />' +
+                '<span id="empty-sig' + i + '" class="text-[11px] font-bold text-slate-600">No signature uploaded</span>' +
+              '</div>' +
+              '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">' +
+                '<input data-sig-idx="' + i + '" data-sig-field="role" type="text" placeholder="Role" class="px-2.5 py-1.5 rounded-lg bg-[#111827] border border-slate-700 text-xs text-white" />' +
+                '<input data-sig-idx="' + i + '" data-sig-field="name" type="text" placeholder="Name" class="px-2.5 py-1.5 rounded-lg bg-[#111827] border border-slate-700 text-xs text-white" />' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+
+        if (githubRepoFiles.length > 0) {
+          populateGitHubDropdowns();
+        }
+      }
+
+      function syncAdminControlsFromState() {
+        document.querySelectorAll('.cfg-text-input').forEach(function (inp) {
+          var f = inp.getAttribute('data-field');
+          if (f && state[f] !== undefined) inp.value = state[f];
+        });
+
+        var rangeUnits = {
+          bodyLineHeight: '',
+          sigGap: 'px',
+          sigHeight: 'px',
+          bgOpacity: '%',
+          bgScale: '%',
+          bgX: 'px',
+          bgY: 'px',
+          bgWash: '%'
+        };
+        Object.keys(rangeUnits).forEach(function (rk) {
+          document.querySelectorAll('input[data-range="' + rk + '"]').forEach(function (inp) {
+            if (state[rk] !== undefined) inp.value = state[rk];
+          });
+          var lbl = document.getElementById('lbl-' + rk);
+          if (lbl && state[rk] !== undefined) lbl.textContent = state[rk] + rangeUnits[rk];
+        });
+        var lblGap2 = document.getElementById('lbl-sigGap2');
+        if (lblGap2) lblGap2.textContent = (state.sigGap !== undefined ? state.sigGap : 4) + 'px';
+
+        document.getElementById('chk-gold-border').checked = !!state.showGoldBorder;
+        document.getElementById('sel-bg-fit').value = state.bgFit || 'fill';
+
+        EXTRA_COLOR_META.forEach(function (cm) {
+          var val = state.colors[cm.key] || DEFAULT_STATE.colors[cm.key];
+          var cInp = document.querySelector('input[data-color-type="extra"][data-color-key="' + cm.key + '"]');
+          var hexLbl = document.getElementById('hex-extra-' + cm.key);
+          if (cInp) cInp.value = val;
+          if (hexLbl) hexLbl.textContent = val;
+        });
+
+        ELEMENT_META.forEach(function (m) {
+          var cfg = state.elements[m.key];
+          var sInp = document.querySelector('input[data-el-prop="size"][data-key="' + m.key + '"]');
+          var xInp = document.querySelector('input[data-el-prop="x"][data-key="' + m.key + '"]');
+          var yInp = document.querySelector('input[data-el-prop="y"][data-key="' + m.key + '"]');
+          if (sInp) sInp.value = cfg.size;
+          if (xInp) xInp.value = cfg.x;
+          if (yInp) yInp.value = cfg.y;
+          document.getElementById('lbl-elsize-' + m.key).textContent = cfg.size + 'px';
+          document.getElementById('lbl-elx-' + m.key).textContent = cfg.x + 'px';
+          document.getElementById('lbl-ely-' + m.key).textContent = cfg.y + 'px';
+
+          if (m.hasColor) {
+            var cVal = cfg.color || DEFAULT_STATE.elements[m.key].color;
+            var cInp = document.querySelector('input[data-color-type="el"][data-color-key="' + m.key + '"]');
+            var hexLbl = document.getElementById('hex-el-' + m.key);
+            if (cInp) cInp.value = cVal;
+            if (hexLbl) hexLbl.textContent = cVal;
+          }
+        });
+
+        LOGO_META.forEach(function (lm) {
+          var lc = state.logos[lm.key];
+          var chk = document.querySelector('input[data-logo-show="' + lm.key + '"]');
+          var sInp = document.querySelector('input[data-logo-prop="size"][data-key="' + lm.key + '"]');
+          var xInp = document.querySelector('input[data-logo-prop="x"][data-key="' + lm.key + '"]');
+          var yInp = document.querySelector('input[data-logo-prop="y"][data-key="' + lm.key + '"]');
+          if (chk) chk.checked = !!lc.show;
+          if (sInp) sInp.value = lc.size;
+          if (xInp) xInp.value = lc.x;
+          if (yInp) yInp.value = lc.y;
+          document.getElementById('lbl-logosize-' + lm.key).textContent = lc.size + 'px';
+          document.getElementById('lbl-logox-' + lm.key).textContent = lc.x + lm.unit;
+          document.getElementById('lbl-logoy-' + lm.key).textContent = lc.y + lm.unit;
+        });
+
+        [0, 1, 2, 3, 4].forEach(function (i) {
+          var rInp = document.querySelector('input[data-sig-idx="' + i + '"][data-sig-field="role"]');
+          var nInp = document.querySelector('input[data-sig-idx="' + i + '"][data-sig-field="name"]');
+          if (rInp) rInp.value = state.signatories[i].role || '';
+          if (nInp) nInp.value = state.signatories[i].name || '';
+        });
+
+        syncAssetStatuses();
+      }
+
+      function syncAssetStatuses() {
+        var bgSt = document.getElementById('status-bgImage');
+        if (bgSt) bgSt.textContent = state.assets.bgImage ? 'Background Image Active ✓' : 'No custom background';
+
+        LOGO_META.forEach(function (lm) {
+          var st = document.getElementById('status-' + lm.key);
+          if (!st) return;
+          if (lm.extra) {
+            st.textContent = state.assets[lm.key] ? 'Custom Extra Logo Active ✓' : 'Blank (Disabled)';
+          } else {
+            st.textContent = state.assets[lm.key] ? 'Custom / GitHub Logo Active ✓' : 'Built-in Default Emblem';
+          }
+        });
+
+        [0, 1, 2, 3, 4].forEach(function (i) {
+          var thumb = document.getElementById('thumb-sig' + i);
+          var empty = document.getElementById('empty-sig' + i);
+          if (!thumb || !empty) return;
+          if (state.assets['sig' + i]) {
+            thumb.src = state.assets['sig' + i];
+            thumb.classList.remove('hidden');
+            empty.classList.add('hidden');
+          } else {
+            thumb.classList.add('hidden');
+            empty.classList.remove('hidden');
+          }
+        });
+      }
+
+      /* =================================================================== */
+      /* PUBLISH STANDALONE INDEX.HTML (CROSS-DEVICE DEPLOYMENT)             */
+      /* =================================================================== */
+      function publishStandaloneHtml() {
+        try {
+          var cloneDoc = document.documentElement.cloneNode(true);
+          var bakedScript = cloneDoc.querySelector('#baked-config');
+          if (bakedScript) {
+            bakedScript.textContent = JSON.stringify(state).replace(/<\/script/gi, '<\\/script');
+          }
+          var vLogin = cloneDoc.querySelector('#view-login');
+          var vPart = cloneDoc.querySelector('#view-participant');
+          var vAdmin = cloneDoc.querySelector('#view-admin');
+          if (vLogin) vLogin.classList.remove('hidden');
+          if (vPart) vPart.classList.add('hidden');
+          if (vAdmin) vAdmin.classList.add('hidden');
+
+          var parking = cloneDoc.querySelector('#cert-parking');
+          var viewport = cloneDoc.querySelector('#cert-viewport');
+          if (parking && viewport && viewport.parentElement !== parking) {
+            parking.appendChild(viewport);
+          }
+
+          var toastBox = cloneDoc.querySelector('#toast-box');
+          if (toastBox) toastBox.innerHTML = '';
+
+          var finalHtml = '<!DOCTYPE html>\n' + cloneDoc.outerHTML;
+          var blob = new Blob([finalHtml], { type: 'text/html;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = 'index.html';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+          toast('Published index.html downloaded! Upload it to GitHub/Vercel.', 'success');
+        } catch (err) {
+          toast('Could not generate index.html: ' + ((err && err.message) || 'Error'), 'error');
+        }
+      }
+
+      /* =================================================================== */
+      /* 1:1 PIXEL-ACCURATE OFF-SCREEN CAPTURE PIPELINE (MOBILE-SAFE)        */
+      /* =================================================================== */
+      function ensureNameReady() {
+        if (currentView === 'participant' && !enteredPartName.trim()) {
+          toast('தயவுசெய்து உங்கள் பெயரை உள்ளிடவும் (Please enter your name first)', 'error');
+          var inp = document.getElementById('input-part-name');
+          if (inp) inp.focus();
+          return false;
+        }
+        return true;
+      }
+
+      function buildOffscreenClone() {
+        var source = document.getElementById('cert-canvas');
+        var host = document.createElement('div');
+        host.style.position = 'fixed';
+        host.style.left = '-9999px';
+        host.style.top = '0';
+        host.style.width = '1123px';
+        host.style.height = '794px';
+        host.style.transform = 'none';
+        host.style.zIndex = '-1';
+        host.style.pointerEvents = 'none';
+        host.style.overflow = 'hidden';
+
+        var clone = source.cloneNode(true);
+        clone.id = 'cert-offscreen-clone';
+        clone.style.transform = 'none';
+        clone.style.boxShadow = 'none';
+        host.appendChild(clone);
+        document.body.appendChild(host);
+        return { host: host, clone: clone };
+      }
+
+      async function captureExactCanvas(cloneEl) {
+        var opts = {
+          width: 1123,
+          height: 794,
+          windowWidth: 1123,
+          windowHeight: 794,
+          x: 0,
+          y: 0,
+          scrollX: 0,
+          scrollY: 0,
+          scale: 2,
+          useCORS: true,
+          allowTaint: true,
+          backgroundColor: '#ffffff',
+          logging: false
+        };
+        try {
+          return await window.html2canvas(cloneEl, opts);
+        } catch (err) {
+          opts.scale = 1.4;
+          return await window.html2canvas(cloneEl, opts);
+        }
+      }
+
+      function runExport(format) {
+        if (!ensureNameReady()) return;
+
+        var modal = document.getElementById('export-modal');
+        var label = document.getElementById('export-modal-label');
+        label.textContent = format === 'pdf' ? 'Generating A4 Landscape PDF...' : 'Generating HD PNG (2x)...';
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+
+        setTimeout(async function () {
+          var off = null;
+          try {
+            if (typeof window.html2canvas === 'undefined') {
+              throw new Error('Export engine still loading. Wait 2s or use Print A4 Landscape.');
+            }
+            if (document.fonts && document.fonts.ready) {
+              await document.fonts.ready;
+            }
+            off = buildOffscreenClone();
+            var renderedCanvas = await captureExactCanvas(off.clone);
+
+            var rawName = currentView === 'participant' ? enteredPartName.trim() : (state.sampleName || 'Certificate');
+            var cleanName = rawName.replace(/[^a-zA-Z0-9\u0B80-\u0BFF]+/g, '_').slice(0, 40) || 'Certificate';
+
+            if (format === 'png') {
+              await new Promise(function (resolve, reject) {
+                renderedCanvas.toBlob(function (blob) {
+                  if (!blob) return reject(new Error('PNG export failed'));
+                  var url = URL.createObjectURL(blob);
+                  var link = document.createElement('a');
+                  link.href = url;
+                  link.download = 'KNAC_Tamil_Certificate_' + cleanName + '.png';
+                  document.body.appendChild(link);
+                  link.click();
+                  link.remove();
+                  setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+                  resolve();
+                }, 'image/png');
+              });
+              toast('HD PNG Downloaded (1:1 Exact Match) ✓', 'success');
+            } else {
+              if (!window.jspdf || !window.jspdf.jsPDF) {
+                throw new Error('PDF engine still loading. Try again in 2 seconds.');
+              }
+              var jpegData = renderedCanvas.toDataURL('image/jpeg', 0.96);
+              var JsPDF = window.jspdf.jsPDF;
+              var doc = new JsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+              doc.addImage(jpegData, 'JPEG', 0, 0, 297, 210);
+              doc.save('KNAC_Tamil_Certificate_' + cleanName + '.pdf');
+              toast('A4 PDF Downloaded (Edge-to-Edge) ✓', 'success');
+            }
+          } catch (err) {
+            toast((err && err.message) || 'Export failed. Use Print A4 Landscape.', 'error');
+          } finally {
+            if (off && off.host) off.host.remove();
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+          }
+        }, 60);
+      }
+
+      function runPrint() {
+        if (!ensureNameReady()) return;
+        var stage = document.getElementById('print-stage');
+        var source = document.getElementById('cert-canvas');
+        stage.innerHTML = '';
+        var clone = source.cloneNode(true);
+        clone.id = 'certificate-print-clone';
+        clone.style.transform = 'none';
+        stage.appendChild(clone);
+        window.print();
+      }
+
+      /* =================================================================== */
+      /* UNIFIED DELEGATED EVENT LISTENERS (0ms INSTANT EXECUTION)           */
+      /* =================================================================== */
+      document.addEventListener('click', async function (e) {
+        var btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        var action = btn.getAttribute('data-action');
+
+        if (action === 'switch-login-tab') {
+          var isPart = btn.getAttribute('data-tab') === 'participant';
+          document.getElementById('login-tab-participant').className =
+            'py-2.5 px-3 rounded-xl text-xs sm:text-sm transition ' +
+            (isPart ? 'font-extrabold bg-[#f5b932] text-[#0b1120] shadow' : 'font-bold text-slate-400 hover:text-white');
+          document.getElementById('login-tab-admin').className =
+            'py-2.5 px-3 rounded-xl text-xs sm:text-sm transition ' +
+            (!isPart ? 'font-extrabold bg-[#f5b932] text-[#0b1120] shadow' : 'font-bold text-slate-400 hover:text-white');
+          document.getElementById('panel-participant-login').classList.toggle('hidden', !isPart);
+          document.getElementById('panel-admin-login').classList.toggle('hidden', isPart);
+          return;
+        }
+
+        if (action === 'fill-access-code') {
+          document.getElementById('input-access-code').value = state.accessCode || 'TAMIL2026';
+          toast('Access code filled ✓', 'info');
+          return;
+        }
+
+        if (action === 'toggle-pass-eye') {
+          var pInp = document.getElementById('input-admin-pass');
+          var show = pInp.type === 'password';
+          pInp.type = show ? 'text' : 'password';
+          document.getElementById('eye-open').classList.toggle('hidden', show);
+          document.getElementById('eye-closed').classList.toggle('hidden', !show);
+          return;
+        }
+
+        if (action === 'logout') {
+          setView('login');
+          return;
+        }
+
+        if (action === 'select-prefix') {
+          selectedPrefix = btn.getAttribute('data-prefix') || '';
+          document.querySelectorAll('.prefix-btn').forEach(function (b) {
+            var active = b === btn;
+            b.className = 'prefix-btn px-3.5 py-2 rounded-xl text-xs border transition ' + (
+              active
+                ? 'font-extrabold bg-[#f5b932] text-[#0b1120] border-[#f5b932]'
+                : 'font-bold bg-[#0b1120] text-slate-300 border-slate-700 hover:border-[#f5b932]'
+            );
+          });
+          renderCertificate();
+          return;
+        }
+
+        if (action === 'zoom-in') {
+          zoomFactor = Math.min(2, +(zoomFactor + 0.15).toFixed(2));
+          scaleCertificate();
+          return;
+        }
+
+        if (action === 'zoom-out') {
+          zoomFactor = Math.max(0.5, +(zoomFactor - 0.15).toFixed(2));
+          scaleCertificate();
+          return;
+        }
+
+        if (action === 'zoom-fit') {
+          zoomFactor = 1;
+          scaleCertificate();
+          return;
+        }
+
+        if (action === 'export-png') {
+          runExport('png');
+          return;
+        }
+
+        if (action === 'export-pdf') {
+          runExport('pdf');
+          return;
+        }
+
+        if (action === 'print-cert') {
+          runPrint();
+          return;
+        }
+
+        if (action === 'publish-html') {
+          publishStandaloneHtml();
+          return;
+        }
+
+        if (action === 'refresh-github-files') {
+          await autoLoadGitHubRepoAssets(true);
+          persistState();
+          toast('Re-synced files from GitHub Repo ✓', 'success');
+          return;
+        }
+
+        if (action === 'toggle-pin') {
+          adminPinned = !adminPinned;
+          var card = document.getElementById('admin-preview-card');
+          card.classList.toggle('sticky', adminPinned);
+          card.classList.toggle('relative', !adminPinned);
+          btn.textContent = adminPinned ? 'Pin Top ✓' : 'Unpinned';
+          return;
+        }
+
+        if (action === 'toggle-minimize') {
+          adminMinimized = !adminMinimized;
+          document.getElementById('admin-preview-collapsible').classList.toggle('hidden', adminMinimized);
+          btn.textContent = adminMinimized ? 'Expand ▼' : 'Minimize ▲';
+          if (!adminMinimized) requestAnimationFrame(scaleCertificate);
+          return;
+        }
+
+        if (action === 'switch-admin-tab') {
+          var target = btn.getAttribute('data-tab');
+          document.querySelectorAll('.admin-tab-pill').forEach(function (p) {
+            var act = p === btn;
+            var isPub = p.getAttribute('data-tab') === 'security';
+            p.className = 'admin-tab-pill shrink-0 px-3 py-2 rounded-xl text-xs transition ' + (
+              act
+                ? 'font-extrabold bg-[#f5b932] text-[#0b1120]'
+                : isPub
+                  ? 'font-bold bg-[#111827] text-emerald-300 border border-emerald-500/40 hover:border-emerald-400'
+                  : 'font-bold bg-[#111827] text-slate-300 border border-slate-800 hover:border-[#f5b932]/40'
+            );
+          });
+          document.querySelectorAll('.admin-panel').forEach(function (panel) {
+            panel.classList.toggle('hidden', panel.id !== 'admin-panel-' + target);
+          });
+          return;
+        }
+
+        if (action === 'pick-swatch') {
+          var ctype = btn.getAttribute('data-ctype');
+          var ckey = btn.getAttribute('data-ckey');
+          var hex = btn.getAttribute('data-hex');
+          if (ctype === 'el') {
+            state.elements[ckey].color = hex;
+          } else {
+            state.colors[ckey] = hex;
+          }
+          syncAdminControlsFromState();
+          renderCertificate();
+          persistState();
+          return;
+        }
+
+        if (action === 'reset-color') {
+          var rctype = btn.getAttribute('data-ctype');
+          var rckey = btn.getAttribute('data-ckey');
+          if (rctype === 'el') {
+            state.elements[rckey].color = DEFAULT_STATE.elements[rckey].color;
+          } else {
+            state.colors[rckey] = DEFAULT_STATE.colors[rckey];
+          }
+          syncAdminControlsFromState();
+          renderCertificate();
+          persistState();
+          toast('Color reset ✓', 'info');
+          return;
+        }
+
+        if (action === 'reset-all-colors') {
+          Object.keys(DEFAULT_STATE.elements).forEach(function (k) {
+            state.elements[k].color = DEFAULT_STATE.elements[k].color;
+          });
+          state.colors = cloneObj(DEFAULT_STATE.colors);
+          syncAdminControlsFromState();
+          renderCertificate();
+          persistState();
+          toast('All font colors reset ✓', 'info');
+          return;
+        }
+
+        if (action === 'nudge-el') {
+          var ek = btn.getAttribute('data-key');
+          var edx = Number(btn.getAttribute('data-dx'));
+          var edy = Number(btn.getAttribute('data-dy'));
+          state.elements[ek].x = Math.max(-200, Math.min(200, state.elements[ek].x + edx));
+          state.elements[ek].y = Math.max(-200, Math.min(200, state.elements[ek].y + edy));
+          syncAdminControlsFromState();
+          renderCertificate();
+          persistState();
+          return;
+        }
+
+        if (action === 'reset-el-pos') {
+          var rk = btn.getAttribute('data-key');
+          state.elements[rk].x = 0;
+          state.elements[rk].y = 0;
+          syncAdminControlsFromState();
+          renderCertificate();
+          persistState();
+          toast('Position reset ✓', 'info');
+          return;
+        }
+
+        if (action === 'reset-all-text-layout') {
+          Object.keys(DEFAULT_STATE.elements).forEach(function (k) {
+            state.elements[k].size = DEFAULT_STATE.elements[k].size;
+            state.elements[k].x = 0;
+            state.elements[k].y = 0;
+          });
+          state.bodyLineHeight = DEFAULT_STATE.bodyLineHeight;
+          state.sigGap = DEFAULT_STATE.sigGap;
+          syncAdminControlsFromState();
+          renderCertificate();
+          persistState();
+          toast('All text sizes & positions reset ✓', 'info');
+          return;
+        }
+
+        if (action === 'nudge-bg') {
+          var bdx = Number(btn.getAttribute('data-dx'));
+          var bdy = Number(btn.getAttribute('data-dy'));
+          state.bgX = Math.max(-200, Math.min(200, (state.bgX || 0) + bdx));
+          state.bgY = Math.max(-200, Math.min(200, (state.bgY || 0) + bdy));
+          syncAdminControlsFromState();
+          renderCertificate();
+          persistState();
+          return;
+        }
+
+        if (action === 'reset-bg-pos') {
+          state.bgX = 0;
+          state.bgY = 0;
+          state.bgScale = 100;
+          syncAdminControlsFromState();
+          renderCertificate();
+          persistState();
+          toast('Background position reset ✓', 'info');
+          return;
+        }
+
+        if (action === 'nudge-logo') {
+          var lk = btn.getAttribute('data-key');
+          var ldx = Number(btn.getAttribute('data-dx'));
+          var ldy = Number(btn.getAttribute('data-dy'));
+          var meta = LOGO_META.find(function (m) { return m.key === lk; });
+          state.logos[lk].x = Math.max(meta.minX, Math.min(meta.maxX, state.logos[lk].x + ldx));
+          state.logos[lk].y = Math.max(meta.minY, Math.min(meta.maxY, state.logos[lk].y + ldy));
+          syncAdminControlsFromState();
+          renderCertificate();
+          persistState();
+          return;
+        }
+
+        if (action === 'reset-logo-pos') {
+          var rlk = btn.getAttribute('data-key');
+          state.logos[rlk].x = DEFAULT_STATE.logos[rlk].x;
+          state.logos[rlk].y = DEFAULT_STATE.logos[rlk].y;
+          syncAdminControlsFromState();
+          renderCertificate();
+          persistState();
+          toast('Logo position reset ✓', 'info');
+          return;
+        }
+
+        if (action === 'clear-asset') {
+          var ak = btn.getAttribute('data-asset');
+          state.assets[ak] = '';
+          if (ak === 'extraLogo1' || ak === 'extraLogo2') {
+            state.logos[ak].show = false;
+          }
+          syncAdminControlsFromState();
+          renderCertificate();
+          persistState();
+          toast('Cleared ✓', 'info');
+          return;
+        }
+
+        if (action === 'nobg-asset') {
+          var nak = btn.getAttribute('data-asset');
+          if (!state.assets[nak]) {
+            toast('Upload or select an image first', 'info');
+            return;
+          }
+          try {
+            state.assets[nak] = await stripWhiteBackground(state.assets[nak]);
+            syncAssetStatuses();
+            renderCertificate();
+            persistState();
+            toast('White background removed (Transparent PNG) ✓', 'success');
+          } catch (err) {
+            toast('Could not strip background on this image', 'error');
+          }
+          return;
+        }
+
+        if (action === 'reset-all-defaults') {
+          if (!resetConfirmArmed) {
+            resetConfirmArmed = true;
+            btn.textContent = 'Tap Again to Confirm Reset';
+            btn.classList.add('border-red-500/60', 'text-red-300');
+            setTimeout(function () {
+              resetConfirmArmed = false;
+              btn.textContent = 'Reset Entire Portal to Defaults';
+              btn.classList.remove('border-red-500/60', 'text-red-300');
+            }, 4000);
+            return;
+          }
+          resetConfirmArmed = false;
+          btn.textContent = 'Reset Entire Portal to Defaults';
+          btn.classList.remove('border-red-500/60', 'text-red-300');
+          try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+          state = cloneObj(DEFAULT_STATE);
+          await autoLoadGitHubRepoAssets(true);
+          syncAdminControlsFromState();
+          renderCertificate();
+          toast('Reset to defaults + GitHub Repo assets ✓', 'info');
+          return;
+        }
+      });
+
+      /* Delegated Input Handlers */
+      document.addEventListener('input', function (e) {
+        var el = e.target;
+
+        if (el.id === 'input-part-name') {
+          enteredPartName = el.value;
+          renderCertificate();
+          return;
+        }
+
+        if (el.classList.contains('cfg-text-input')) {
+          var field = el.getAttribute('data-field');
+          state[field] = el.value;
+          renderCertificate();
+          persistState();
+          return;
+        }
+
+        if (el.hasAttribute('data-color-type')) {
+          var ctype = el.getAttribute('data-color-type');
+          var ckey = el.getAttribute('data-color-key');
+          var val = el.value;
+          if (ctype === 'el') {
+            state.elements[ckey].color = val;
+          } else {
+            state.colors[ckey] = val;
+          }
+          var hexLbl = document.getElementById('hex-' + ctype + '-' + ckey);
+          if (hexLbl) hexLbl.textContent = val;
+          renderCertificate();
+          persistState();
+          return;
+        }
+
+        if (el.hasAttribute('data-range')) {
+          var rk = el.getAttribute('data-range');
+          state[rk] = Number(el.value);
+          var units = { bodyLineHeight: '', sigGap: 'px', sigHeight: 'px', bgOpacity: '%', bgScale: '%', bgX: 'px', bgY: 'px', bgWash: '%' };
+          document.querySelectorAll('input[data-range="' + rk + '"]').forEach(function (other) {
+            if (other !== el) other.value = state[rk];
+          });
+          var lbl = document.getElementById('lbl-' + rk);
+          if (lbl) lbl.textContent = state[rk] + (units[rk] || '');
+          if (rk === 'sigGap') {
+            var lbl2 = document.getElementById('lbl-sigGap2');
+            if (lbl2) lbl2.textContent = state[rk] + 'px';
+          }
+          renderCertificate();
+          persistState();
+          return;
+        }
+
+        if (el.hasAttribute('data-el-prop')) {
+          var prop = el.getAttribute('data-el-prop');
+          var key = el.getAttribute('data-key');
+          state.elements[key][prop] = Number(el.value);
+          var lblId = prop === 'size' ? 'lbl-elsize-' + key : prop === 'x' ? 'lbl-elx-' + key : 'lbl-ely-' + key;
+          var elLbl = document.getElementById(lblId);
+          if (elLbl) elLbl.textContent = state.elements[key][prop] + 'px';
+          renderCertificate();
+          persistState();
+          return;
+        }
+
+        if (el.hasAttribute('data-logo-prop')) {
+          var lprop = el.getAttribute('data-logo-prop');
+          var lkey = el.getAttribute('data-key');
+          state.logos[lkey][lprop] = Number(el.value);
+          var unit = lprop === 'size' ? 'px' : (lkey.indexOf('extra') === 0 ? '%' : 'px');
+          var lLblId = lprop === 'size' ? 'lbl-logosize-' + lkey : lprop === 'x' ? 'lbl-logox-' + lkey : 'lbl-logoy-' + lkey;
+          var lLbl = document.getElementById(lLblId);
+          if (lLbl) lLbl.textContent = state.logos[lkey][lprop] + unit;
+          renderCertificate();
+          persistState();
+          return;
+        }
+
+        if (el.hasAttribute('data-sig-idx')) {
+          var idx = Number(el.getAttribute('data-sig-idx'));
+          var sf = el.getAttribute('data-sig-field');
+          state.signatories[idx][sf] = el.value;
+          renderCertificate();
+          persistState();
+          return;
+        }
+      });
+
+      /* Delegated Change Handlers */
+      document.addEventListener('change', async function (e) {
+        var el = e.target;
+
+        if (el.id === 'chk-gold-border') {
+          state.showGoldBorder = el.checked;
+          renderCertificate();
+          persistState();
+          return;
+        }
+
+        if (el.id === 'sel-bg-fit') {
+          state.bgFit = el.value;
+          renderCertificate();
+          persistState();
+          return;
+        }
+
+        if (el.hasAttribute('data-logo-show')) {
+          var lk = el.getAttribute('data-logo-show');
+          state.logos[lk].show = el.checked;
+          renderCertificate();
+          persistState();
+          return;
+        }
+
+        if (el.hasAttribute('data-gh-picker')) {
+          var targetAsset = el.getAttribute('data-gh-picker');
+          var chosenUrl = el.value;
+          if (!chosenUrl) return;
+          state.assets[targetAsset] = chosenUrl;
+          if (targetAsset === 'extraLogo1' || targetAsset === 'extraLogo2') {
+            state.logos[targetAsset].show = true;
+          }
+          syncAdminControlsFromState();
+          renderCertificate();
+          persistState();
+          toast('GitHub repo image applied ✓', 'success');
+          return;
+        }
+
+        if (el.classList.contains('asset-file-input')) {
+          var file = el.files && el.files[0];
+          if (!file) return;
+          var assetKey = el.getAttribute('data-asset');
+          var isBg = assetKey === 'bgImage';
+          try {
+            var dataUrl = await processUploadFile(file, !isBg, isBg ? 1400 : 420);
+            state.assets[assetKey] = dataUrl;
+            if (assetKey === 'extraLogo1' || assetKey === 'extraLogo2') {
+              state.logos[assetKey].show = true;
+            }
+            syncAdminControlsFromState();
+            renderCertificate();
+            persistState();
+            toast('Image uploaded & saved ✓', 'success');
+          } catch (err) {
+            toast('Could not load image file.', 'error');
+          } finally {
+            el.value = '';
+          }
+          return;
+        }
+      });
+
+      /* Login Form Submits */
+      document.getElementById('panel-participant-login').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var val = document.getElementById('input-access-code').value.trim();
+        var expected = (state.accessCode || 'TAMIL2026').trim();
+        if (val.toUpperCase() === expected.toUpperCase()) {
+          setView('participant');
+          toast('வரவேற்கிறோம்! உங்கள் பெயரை உள்ளிட்டு சான்றிதழை பதிவிறக்கம் செய்யவும்.', 'success');
+        } else {
+          toast('தவறான குறியீடு (Invalid Access Code).', 'error');
+        }
+      });
+
+      document.getElementById('panel-admin-login').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var u = document.getElementById('input-admin-user').value.trim();
+        var p = document.getElementById('input-admin-pass').value;
+        if (u === (state.adminUser || 'admin') && p === (state.adminPass || 'admin123')) {
+          document.getElementById('input-admin-user').value = '';
+          document.getElementById('input-admin-pass').value = '';
+          setView('admin');
+          toast('Admin Studio Unlocked ✓', 'success');
+        } else {
+          toast('தவறான பயனர்பெயர் அல்லது கடவுச்சொல் (Invalid Admin Credentials).', 'error');
+        }
+      });
+
+      window.addEventListener('resize', function () {
+        if (currentView !== 'login') scaleCertificate();
+      });
+
+      /* Boot Immediately + Auto-Fetch GitHub Repository Assets */
+      function boot() {
+        loadState();
+        buildAdminUI();
+        renderCertificate();
+        autoLoadGitHubRepoAssets(false);
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', boot);
+      } else {
+        boot();
+      }
+    })();
+  </script>
+</body>
+</html>
